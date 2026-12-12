@@ -25,8 +25,15 @@ app.get("/health", async (req, res) => {
 app.use("/trips", require("./routes/trips"));
 // /trips/:tripId/expenses
 app.use("/trips", require("./routes/expenses"));
+// /trips/:tripId/balances and /trips/:tripId/settlements...
+app.use("/trips", require("./routes/settlements"));
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+app.listen(PORT, (err) => {
+  if (err) {
+    console.error(`Could not start on port ${PORT}:`, err.message);
+    console.error("Another server is probably still running on this port. Stop it and try again.");
+    process.exit(1);
+  }
   console.log(`Server listening on ${PORT}`);
 });
