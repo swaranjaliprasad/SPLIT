@@ -1,0 +1,137 @@
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+button.segment {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+button.segment:hover {
+  background: #e6f3ee;
+}
+
+button.segment.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field > label,
+.field-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.money {
+  position: relative;
+}
+
+.money span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+.money input {
+  padding-left: 28px;
+}
+
+.hint {
+  margin: 0 0 12px;
+}
+
+/* people picker (checkbox "pills") */
+.picker-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pick input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.pick.picked {
+  background: #e6f3ee;
+  border-color: var(--primary);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+button.link-button {
+  background: none;
+  color: var(--primary);
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+button.link-button:hover {
+  background: none;
+}
+
+/* itemized bill */
+.item-card {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.success {
+  background: #e6f3ee;
+  color: var(--primary-dark);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+
+@media (min-width: 600px) {
+  .item-grid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}

@@ -1,0 +1,17 @@
+.trip-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding-bottom: 12px;
+}
+
+.trip-item .trip-link {
+  border: none;
+}
+
+.trip-item .history-toggle {
+  margin: 0 14px;
+}
+
+.trip-item .history-box {
+  margin: 12px 14px 0;
+}

@@ -20,3 +20,11 @@ export function formatRupees(paise) {
     currency: "INR",
   }).format(paise / 100);
 }
+
+// Converts paise into text for an input box, using whole numbers only.
+// 49800 -> "498", 49850 -> "498.50"
+export function paiseToRupeesText(paise) {
+  const rupees = Math.floor(paise / 100);
+  const rest = paise % 100;
+  return rest === 0 ? String(rupees) : `${rupees}.${String(rest).padStart(2, "0")}`;
+}

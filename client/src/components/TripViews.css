@@ -1,0 +1,240 @@
+.block {
+  display: block;
+}
+
+/* balance dashboard */
+.total-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #e6f3ee;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.total-box strong {
+  font-size: 1.4rem;
+}
+
+.balance-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.balance-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.balance-name {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.balance-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.balance-figures .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.balance-net {
+  grid-column: 1 / -1;
+}
+
+.gets {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.owes {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.even {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* settle up */
+.transfer-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.transfer-text {
+  margin-bottom: 8px;
+}
+
+.transfer-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.repayment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.repayment-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px dashed var(--border);
+}
+
+/* expense history */
+.expense-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.expense-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+button.expense-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  font-weight: 400;
+  border-radius: 0;
+  padding: 12px 14px;
+}
+
+button.expense-head:hover {
+  background: #f4f8f6;
+}
+
+.expense-title {
+  font-weight: 700;
+}
+
+.expense-amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.expense-body {
+  padding: 0 14px 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.expense-body h3 {
+  font-size: 0.95rem;
+  margin: 12px 0 6px;
+}
+
+.share-list,
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.share-list li,
+.item-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+/* the bill (receipt) */
+.receipt {
+  max-width: 380px;
+  margin: 16px auto 0;
+  background: #fffef8;
+  border: 1px solid var(--border);
+  padding: 18px 16px;
+  font-family: "Courier New", monospace;
+  font-size: 0.9rem;
+}
+
+.receipt h3 {
+  text-align: center;
+  margin: 0 0 2px;
+}
+
+.receipt-center {
+  text-align: center;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+
+.receipt-rule {
+  border: none;
+  border-top: 2px dashed #999;
+  margin: 12px 0;
+}
+
+.receipt-heading {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 8px 0 4px;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.receipt-sub {
+  padding-left: 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.receipt-total {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+@media (min-width: 600px) {
+  .balance-figures {
+    grid-template-columns: 1fr 1fr 1.4fr;
+  }
+
+  .balance-net {
+    grid-column: auto;
+  }
+
+  .transfer-controls {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .transfer-controls .money {
+    width: 180px;
+  }
+}
