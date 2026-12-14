@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import IconButton from "./IconButton.jsx";
 import { formatRupees } from "../utils/money.js";
 import { formatDate } from "../utils/dates.js";
 import "./TripViews.css";
@@ -7,19 +8,28 @@ import "./TripViews.css";
 const TYPE_LABELS = {
   equal: "Equal split",
   subset: "Some friends",
-  itemized: "Itemized bill",
+  itemized: "Itemized",
 };
 
 function ExpenseHistory({ tripId, expenses, onChanged }) {
   const [openId, setOpenId] = useState(null); // which expense is expanded
+  const [confirmId, setConfirmId] = useState(null); // which expense is waiting for a second press
   const [error, setError] = useState("");
 
-  async function handleDelete(expense) {
-    const sure = window.confirm(
-      `Delete “${expense.description}”? Everyone's balances will change.`
-    );
-    if (!sure) return;
+  // If nobody presses the trash icon again, forget the first press after 3 seconds
+  useEffect(() => {
+    if (confirmId === null) return;
+    const timer = setTimeout(() => setConfirmId(null), 3000);
+    return () => clearTimeout(timer);
+  }, [confirmId]);
 
+  async function handleDelete(expense) {
+    if (confirmId !== expense.id) {
+      setConfirmId(expense.id); // first press: ask "Sure?"
+      return;
+    }
+
+    setConfirmId(null);
     setError("");
     try {
       await api.deleteExpense(tripId, expense.id);
@@ -50,8 +60,7 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
                 <span>
                   <span className="expense-title">{expense.description}</span>
                   <span className="muted block">
-                    Paid by {expense.paid_by_name} ·{" "}
-                    {TYPE_LABELS[expense.split_type]} ·{" "}
+                    {expense.paid_by_name} paid · {TYPE_LABELS[expense.split_type]} ·{" "}
                     {formatDate(expense.created_at)}
                   </span>
                 </span>
@@ -64,7 +73,7 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
                 <div className="expense-body">
                   {expense.items.length > 0 && (
                     <>
-                      <h3>Items (price before GST)</h3>
+                      <h3>Items</h3>
                       <ul className="item-list">
                         {expense.items.map((item, index) => (
                           <li key={index}>
@@ -78,7 +87,7 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
                     </>
                   )}
 
-                  <h3>Each person's share</h3>
+                  <h3>Shares</h3>
                   <ul className="share-list">
                     {expense.shares.map((share) => (
                       <li key={share.participant_id}>
@@ -88,15 +97,16 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
                     ))}
                   </ul>
 
-                  <p>
-                    <button
-                      type="button"
-                      className="danger"
+                  <div className="expense-actions">
+                    <IconButton
+                      icon="trash"
+                      label="Delete expense"
+                      caption={confirmId === expense.id ? "Sure?" : undefined}
+                      variant="danger"
+                      size="sm"
                       onClick={() => handleDelete(expense)}
-                    >
-                      Delete expense
-                    </button>
-                  </p>
+                    />
+                  </div>
                 </div>
               )}
             </li>

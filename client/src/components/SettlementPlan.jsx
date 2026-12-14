@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import IconButton from "./IconButton.jsx";
 import {
   formatRupees,
   paiseToRupeesText,
@@ -22,11 +23,9 @@ function TransferRow({ tripId, transfer, onChanged }) {
     let paise;
     try {
       paise = rupeesToPaise(amountText);
-      if (paise <= 0) throw new Error("Amount must be more than ₹0");
+      if (paise <= 0) throw new Error("Amount must be above ₹0");
       if (paise > transfer.amount_paise) {
-        throw new Error(
-          `That is more than the ${formatRupees(transfer.amount_paise)} owed`
-        );
+        throw new Error(`That is more than the ${formatRupees(transfer.amount_paise)} owed`);
       }
     } catch (err) {
       setError(err.message);
@@ -64,12 +63,16 @@ function TransferRow({ tripId, transfer, onChanged }) {
             inputMode="decimal"
             value={amountText}
             onChange={(event) => setAmountText(event.target.value)}
-            aria-label={`Amount ${transfer.from_name} is paying ${transfer.to_name}`}
+            aria-label={`Amount ${transfer.from_name} is paying ${transfer.to_name}, in rupees`}
           />
         </div>
-        <button type="button" onClick={handlePaid} disabled={saving}>
-          {saving ? "Saving..." : "Mark as paid"}
-        </button>
+        <IconButton
+          icon="seal"
+          label="Mark as paid"
+          caption="Paid"
+          disabled={saving}
+          onClick={handlePaid}
+        />
       </div>
 
       {error && <div className="error">{error}</div>}
@@ -93,16 +96,10 @@ function SettlementPlan({ tripId, plan, settlements, hasExpenses, onChanged }) {
   return (
     <div className="card">
       <h2>Settle up</h2>
-      <p className="muted hint">
-        These are the fewest payments that settle everyone. Paid back only part
-        of it? Change the amount and mark it as paid.
-      </p>
 
       {plan.transfers.length === 0 && (
-        <p>
-          {hasExpenses
-            ? "Everyone is settled up."
-            : "Add some expenses to see who owes whom."}
+        <p className="muted">
+          {hasExpenses ? "All settled." : "Nothing to settle yet."}
         </p>
       )}
 
@@ -120,24 +117,22 @@ function SettlementPlan({ tripId, plan, settlements, hasExpenses, onChanged }) {
 
       {settlements.length > 0 && (
         <>
-          <h3>Repayments so far</h3>
+          <h3>Repayments</h3>
           <ul className="repayment-list">
             {settlements.map((settlement) => (
               <li key={settlement.id}>
                 <span>
                   {settlement.from_name} paid {settlement.to_name}{" "}
                   {formatRupees(settlement.amount_paise)}{" "}
-                  <span className="muted">
-                    · {formatDate(settlement.created_at)}
-                  </span>
+                  <span className="muted">· {formatDate(settlement.created_at)}</span>
                 </span>
-                <button
-                  type="button"
-                  className="link-button"
+                <IconButton
+                  icon="undo"
+                  label="Undo repayment"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => handleUndo(settlement)}
-                >
-                  Undo
-                </button>
+                />
               </li>
             ))}
           </ul>

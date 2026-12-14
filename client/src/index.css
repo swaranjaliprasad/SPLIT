@@ -1,13 +1,36 @@
 :root {
-  --bg: #f4f6f8;
-  --card: #ffffff;
-  --text: #1c2430;
-  --muted: #6b7686;
-  --primary: #1f7a5c;
-  --primary-dark: #17604a;
-  --danger: #c0392b;
-  --border: #dde3ea;
-  --radius: 12px;
+  /* colours */
+  --page: #eadcc0;
+  --card: #f7eed9;
+  --field: #fff9ea;
+  --ink: #2a1719;
+  --muted: #6e5a50;
+  --burgundy: #6b1020;
+  --burgundy-deep: #4a0a15;
+  --rose: #a3303d;
+  --cream: #fbf3e2;
+  --tan: #c9a272;
+  --line: #cdb68f;
+  --good: #35563f;
+  --good-bg: #dfe6cf;
+  --bad: #8f1d2c;
+  --bad-bg: #f3d9d2;
+
+  /* fonts */
+  --font-brand: "Bebas Neue", Impact, sans-serif;
+  --font-head: "IM Fell English", Georgia, serif;
+  --font-body: "Crimson Pro", Georgia, serif;
+  --font-label: "Special Elite", "Courier New", monospace;
+
+  /* spacing scale: use only these */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius: 4px;
 }
 
 * {
@@ -16,170 +39,362 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
   line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--page);
+  /* notebook grid paper */
+  background-image:
+    linear-gradient(rgba(107, 16, 32, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 16, 32, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
 }
 
 a {
-  color: var(--primary);
+  color: var(--burgundy);
 }
 
+a:hover {
+  color: var(--burgundy-deep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--burgundy);
+  outline-offset: 3px;
+}
+
+/* ---------- header: red gingham ribbon with a paper label ---------- */
 .app-header {
-  background: var(--primary);
-  padding: 14px 16px;
+  background-color: var(--page);
+  background-image:
+    linear-gradient(90deg, rgba(107, 16, 32, 0.6) 50%, transparent 50%),
+    linear-gradient(rgba(107, 16, 32, 0.6) 50%, transparent 50%);
+  background-size: 22px 22px;
+  border-bottom: 3px solid var(--ink);
+  padding: var(--space-4);
 }
 
 .brand {
-  color: #fff;
-  font-size: 1.15rem;
-  font-weight: 700;
+  display: inline-block;
+  padding: var(--space-2) var(--space-4) var(--space-1);
+  font-family: var(--font-brand);
+  font-size: 2.6rem;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--burgundy);
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
   text-decoration: none;
+  transform: rotate(-2deg);
+  animation: label-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+.brand:hover {
+  color: var(--burgundy-deep);
+  transform: rotate(1deg) scale(1.05);
+  transition: transform 0.15s;
+}
+
+.brand:active {
+  transform: rotate(-2deg) translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .container {
-  max-width: 900px;
+  max-width: 860px;
   margin: 0 auto;
-  padding: 16px;
+  padding: var(--space-6) var(--space-4);
 }
 
+/* ---------- cards: sheets of paper with a strip of tape ---------- */
 .card {
+  position: relative;
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 16px;
+  box-shadow: 3px 4px 0 rgba(42, 23, 25, 0.18);
 }
 
+.card::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: var(--space-5);
+  width: 78px;
+  height: 22px;
+  background: rgba(201, 162, 114, 0.85);
+  transform: rotate(-3deg);
+  clip-path: polygon(0 0, 100% 0, 98% 25%, 100% 50%, 98% 75%, 100% 100%, 0 100%, 2% 75%, 0 50%, 2% 25%);
+}
+
+.card:nth-child(even)::before {
+  left: auto;
+  right: var(--space-5);
+  transform: rotate(2.5deg);
+}
+
+/* cards drop onto the desk one after another when a page opens */
+.container > .card {
+  animation: drop 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.container > :nth-child(2) { --i: 1; }
+.container > :nth-child(3) { --i: 2; }
+.container > :nth-child(4) { --i: 3; }
+.container > :nth-child(5) { --i: 4; }
+.container > :nth-child(6) { --i: 5; }
+.container > :nth-child(7) { --i: 6; }
+.container > :nth-child(8) { --i: 7; }
+
+/* ---------- text ---------- */
 h1,
 h2,
 h3 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-head);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--burgundy);
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: 2.6rem;
 }
 
 h2 {
-  font-size: 1.2rem;
+  font-size: 1.9rem;
+  text-decoration: underline wavy var(--tan) 2px;
+  text-underline-offset: 7px;
+}
+
+h3 {
+  font-size: 1.3rem;
+  color: var(--ink);
 }
 
 .muted {
   color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.block {
+  display: block;
+}
+
+.hint {
+  margin: 0 0 var(--space-4);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-label);
   font-size: 0.9rem;
 }
 
+/* ---------- messages ---------- */
 .error {
-  background: #fdecea;
-  color: var(--danger);
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin: 10px 0;
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  color: var(--bad);
+  background: var(--bad-bg);
+  border: 2px solid var(--bad);
+  border-radius: var(--radius);
+  animation: shake-x 0.35s;
 }
 
-/* forms */
+/* the "saved" message lands like a rubber stamp */
+.success {
+  display: inline-block;
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-label);
+  color: var(--good);
+  background: var(--good-bg);
+  border: 3px double var(--good);
+  border-radius: var(--radius);
+  transform: rotate(-1.5deg);
+  animation: stamp-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* ---------- forms: lines on a page, typed in a typewriter ---------- */
 .form-row {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.form-row input {
+  flex: 1;
+}
+
+.field {
+  margin-bottom: var(--space-4);
 }
 
 input,
 select {
   width: 100%;
-  padding: 10px 12px;
-  font-size: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--text);
+  padding: var(--space-2) var(--space-1);
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+input::placeholder {
+  font-family: var(--font-label);
+  color: #8b7568;
 }
 
 input:focus,
 select:focus {
-  outline: 2px solid var(--primary);
-  border-color: var(--primary);
+  background: var(--field);
+  border-bottom-color: var(--burgundy);
 }
 
-button {
-  padding: 10px 16px;
-  font-size: 1rem;
-  font-weight: 600;
+/* the rupee sign sits inside the amount line */
+.money {
+  position: relative;
+}
+
+.money span {
+  position: absolute;
+  left: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-label);
+  color: var(--muted);
+}
+
+.money input {
+  padding-left: var(--space-5);
+}
+
+/* small underlined text link */
+button.link-button {
+  padding: 0;
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  color: var(--burgundy);
+  background: none;
   border: none;
-  border-radius: 8px;
-  background: var(--primary);
-  color: #fff;
+  text-decoration: underline;
+}
+
+button.link-button:hover {
+  color: var(--burgundy-deep);
+}
+
+/* ---------- buttons ---------- */
+button {
+  font: inherit;
   cursor: pointer;
 }
 
-button:hover {
-  background: var(--primary-dark);
+/* plain buttons (no class) and the old secondary / danger ones, until they become icons */
+button:not([class]),
+button.secondary,
+button.danger {
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+button:not([class]) {
+  color: var(--cream);
+  background: var(--burgundy);
 }
 
 button.secondary {
-  background: transparent;
-  color: var(--primary);
-  border: 1px solid var(--primary);
+  color: var(--ink);
+  background: var(--card);
 }
 
 button.danger {
-  background: var(--danger);
+  color: var(--cream);
+  background: var(--rose);
 }
 
-/* trip list */
-.trip-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 10px;
+button:not([class]):active,
+button.secondary:active,
+button.danger:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
-.trip-link {
-  display: block;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  text-decoration: none;
-  color: var(--text);
+button:not([class]):disabled {
+  background: #b9a690;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
-.trip-link:hover {
-  border-color: var(--primary);
-}
-
-/* friends */
+/* ---------- friends as name tags ---------- */
 .chips {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 14px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
 }
 
 .chip {
-  background: #e6f3ee;
-  color: var(--primary-dark);
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-weight: 600;
+  padding: var(--space-1) var(--space-4);
+  font-family: var(--font-label);
+  font-size: 0.95rem;
+  background: var(--field);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(var(--tilt, -1deg));
+  animation: slap 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
 
-/* wider screens: put inputs and buttons side by side */
-@media (min-width: 600px) {
-  .form-row {
-    flex-direction: row;
-  }
+.chip:nth-child(even) {
+  --tilt: 1.3deg;
+}
 
-  .form-row button {
-    flex-shrink: 0;
+/* ---------- keyframes ---------- */
+@keyframes label-in {
+  from { transform: translateY(-40px) rotate(-10deg); }
+}
+
+@keyframes drop {
+  from { transform: translateY(-18px) rotate(-1.2deg); }
+}
+
+@keyframes slap {
+  from { transform: scale(1.7) rotate(-14deg); opacity: 0; }
+}
+
+@keyframes stamp-in {
+  from { transform: scale(1.9) rotate(-9deg); opacity: 0; }
+}
+
+@keyframes shake-x {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* people who turned on "reduce motion" in their system get a still page */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

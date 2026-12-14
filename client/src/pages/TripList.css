@@ -1,17 +1,43 @@
 .trip-item {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding-bottom: 12px;
+  background: var(--field);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 rgba(42, 23, 25, 0.2);
 }
 
-.trip-item .trip-link {
-  border: none;
+.trip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-right: var(--space-3);
 }
 
-.trip-item .history-toggle {
-  margin: 0 14px;
+.trip-link {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  color: var(--ink);
+  text-decoration: none;
 }
 
-.trip-item .history-box {
-  margin: 12px 14px 0;
+.trip-link strong {
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.trip-link:hover {
+  transform: translateX(5px);
+  transition: transform 0.12s;
+}
+
+.trip-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-box {
+  padding: 0 var(--space-4) var(--space-4);
 }

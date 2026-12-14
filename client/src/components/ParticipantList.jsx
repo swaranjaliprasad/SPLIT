@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import IconButton from "./IconButton.jsx";
 
 function ParticipantList({ tripId, participants, onAdded }) {
   const [name, setName] = useState("");
@@ -23,14 +24,11 @@ function ParticipantList({ tripId, participants, onAdded }) {
 
   return (
     <div className="card">
-      <h2>Friends on this trip</h2>
+      <h2>Friends</h2>
 
-      {participants.length === 0 && (
-        <p className="muted">Add everyone who is on the trip.</p>
-      )}
       <ul className="chips">
-        {participants.map((person) => (
-          <li className="chip" key={person.id}>
+        {participants.map((person, index) => (
+          <li className="chip" key={person.id} style={{ "--i": index }}>
             {person.name}
           </li>
         ))}
@@ -39,15 +37,21 @@ function ParticipantList({ tripId, participants, onAdded }) {
       <form className="form-row" onSubmit={handleAdd}>
         <input
           type="text"
-          placeholder="Friend's name"
+          placeholder="Name"
+          aria-label="Friend name"
           value={name}
           onChange={(event) => setName(event.target.value)}
           maxLength={50}
         />
-        <button type="submit" disabled={saving || name.trim() === ""}>
-          {saving ? "Adding..." : "Add friend"}
-        </button>
+        <IconButton
+          type="submit"
+          icon="addFriend"
+          label="Add friend"
+          caption="Add"
+          disabled={saving || name.trim() === ""}
+        />
       </form>
+
       {error && <div className="error">{error}</div>}
     </div>
   );

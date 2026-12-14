@@ -1,17 +1,32 @@
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 import TripList from "./pages/TripList.jsx";
 import TripPage from "./pages/TripPage.jsx";
 
 function App() {
+  const location = useLocation();
+
+  // On other pages the link takes you home. If you are already home, scroll to the top.
+  function handleLogoClick() {
+    if (location.pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
   return (
     <div className="app">
       <header className="app-header">
-        <Link to="/" className="brand">
-          Arunachal Trip Splitter
+        <Link
+          to="/"
+          className="brand"
+          aria-label="SPLIT home"
+          onClick={handleLogoClick}
+        >
+          SPLIT
         </Link>
       </header>
 
-      <main className="container">
+      {/* the key restarts the page-open animation on every page change */}
+      <main className="container" key={location.pathname}>
         <Routes>
           <Route path="/" element={<TripList />} />
           <Route path="/trips/:tripId" element={<TripPage />} />
@@ -19,7 +34,7 @@ function App() {
             path="*"
             element={
               <p>
-                Page not found. <Link to="/">Go home</Link>
+                Nothing here. <Link to="/">Home</Link>
               </p>
             }
           />

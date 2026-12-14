@@ -1,133 +1,114 @@
-.segmented {
+/* tabs like the index tabs of a notebook */
+.tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+  border-bottom: 2px solid var(--ink);
 }
 
-button.segment {
-  background: transparent;
-  color: var(--primary);
-  border: 1px solid var(--primary);
+.tab {
+  margin-bottom: -2px;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--tan);
+  border: 2px solid var(--ink);
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
 }
 
-button.segment:hover {
-  background: #e6f3ee;
-}
-
-button.segment.active {
-  background: var(--primary);
-  color: #fff;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.field > label,
-.field-label {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.money {
+.tab.active {
   position: relative;
+  background: var(--card);
+  border-bottom-color: var(--card);
 }
 
-.money span {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
+/* the form slides in when you change tabs */
+.tab-body {
+  animation: tab-in 0.3s ease-out;
 }
 
-.money input {
-  padding-left: 28px;
-}
-
-.hint {
-  margin: 0 0 12px;
-}
-
-/* people picker (checkbox "pills") */
+/* friend picker: tags you tick */
 .picker-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 8px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
 }
 
 .pick {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
+  position: relative;
+  display: block;
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  background: var(--field);
+  border: 2px solid var(--ink);
   border-radius: 999px;
   cursor: pointer;
   user-select: none;
 }
 
 .pick input {
-  width: auto;
-  margin: 0;
-  padding: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pick:focus-within {
+  outline: 3px solid var(--burgundy);
+  outline-offset: 2px;
 }
 
 .pick.picked {
-  background: #e6f3ee;
-  border-color: var(--primary);
-  color: var(--primary-dark);
-  font-weight: 600;
+  color: var(--cream);
+  background: var(--burgundy);
+  animation: pick 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-button.link-button {
-  background: none;
-  color: var(--primary);
-  padding: 0;
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-decoration: underline;
-}
-
-button.link-button:hover {
-  background: none;
-}
-
-/* itemized bill */
+/* one line of a bill: item, price, GST, and who had it */
 .item-card {
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-  padding: 12px;
-  margin-bottom: 12px;
-}
-
-.item-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+  position: relative;
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
 }
 
 .item-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
-.success {
-  background: #e6f3ee;
-  color: var(--primary-dark);
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin: 10px 0;
+.item-remove {
+  position: absolute;
+  top: -18px;
+  right: -12px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+@keyframes tab-in {
+  from { transform: translateX(14px); opacity: 0; }
+}
+
+@keyframes pick {
+  from { transform: scale(0.85); }
 }
 
 @media (min-width: 600px) {

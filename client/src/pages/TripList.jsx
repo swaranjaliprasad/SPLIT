@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import ExpenseHistory from "../components/ExpenseHistory.jsx";
+import IconButton from "../components/IconButton.jsx";
+import Loader from "../components/Loader.jsx";
 import { formatDate } from "../utils/dates.js";
 import "./TripList.css";
 
@@ -62,27 +64,33 @@ function TripList() {
   return (
     <>
       <div className="card">
-        <h1>Start a new trip</h1>
+        <h2>New trip</h2>
         <form className="form-row" onSubmit={handleCreate}>
           <input
             type="text"
-            placeholder="e.g. Arunachal Trip"
+            placeholder="Trip name"
+            aria-label="Trip name"
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={50}
           />
-          <button type="submit" disabled={saving || name.trim() === ""}>
-            {saving ? "Creating..." : "Create trip"}
-          </button>
+          <IconButton
+            type="submit"
+            icon="newPage"
+            label="Start trip"
+            caption="Start"
+            disabled={saving || name.trim() === ""}
+          />
         </form>
         {error && <div className="error">{error}</div>}
       </div>
 
       <div className="card">
-        <h2>Your trips</h2>
-        {loading && <p className="muted">Loading trips...</p>}
+        <h2>Trips</h2>
+
+        {loading && <Loader />}
         {!loading && trips.length === 0 && (
-          <p className="muted">No trips yet. Create your first one above.</p>
+          <p className="muted">Nothing here yet.</p>
         )}
 
         <ul className="trip-list">
@@ -90,27 +98,30 @@ function TripList() {
             const isOpen = openTripId === trip.id;
             return (
               <li className="trip-item" key={trip.id}>
-                <Link className="trip-link" to={`/trips/${trip.id}`}>
-                  <strong>{trip.name}</strong>
-                  <div className="muted">
-                    {trip.participant_count} friends · {formatDate(trip.created_at)}
-                  </div>
-                </Link>
-
-                <button
-                  type="button"
-                  className="link-button history-toggle"
-                  aria-expanded={isOpen}
-                  onClick={() => toggleHistory(trip.id)}
-                >
-                  {isOpen ? "Hide expense history" : "Show expense history"}
-                </button>
+                <div className="trip-row">
+                  <Link className="trip-link" to={`/trips/${trip.id}`}>
+                    <strong>{trip.name}</strong>
+                    <span className="muted block">
+                      {trip.participant_count}{" "}
+                      {trip.participant_count === 1 ? "friend" : "friends"} ·{" "}
+                      {formatDate(trip.created_at)}
+                    </span>
+                  </Link>
+                  <IconButton
+                    icon="chevron"
+                    label={isOpen ? "Hide expenses" : "Show expenses"}
+                    variant="ghost"
+                    size="sm"
+                    expanded={isOpen}
+                    onClick={() => toggleHistory(trip.id)}
+                  />
+                </div>
 
                 {isOpen && (
                   <div className="history-box">
                     {historyError && <div className="error">{historyError}</div>}
                     {histories[trip.id] === undefined ? (
-                      <p className="muted">Loading history...</p>
+                      <Loader />
                     ) : (
                       <ExpenseHistory
                         tripId={trip.id}

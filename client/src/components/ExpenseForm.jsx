@@ -1,7 +1,14 @@
 import { useRef, useState } from "react";
 import { api } from "../api.js";
+import IconButton from "./IconButton.jsx";
 import { formatRupees, rupeesToPaise } from "../utils/money.js";
 import "./ExpenseForm.css";
+
+const TABS = [
+  ["equal", "Equal"],
+  ["subset", "Some friends"],
+  ["itemized", "Itemized"],
+];
 
 // Gives every bill item its own number, so React can tell the items apart
 let nextItemKey = 1;
@@ -12,7 +19,7 @@ function newItem() {
 // Rupees typed by the user -> paise, and it must be more than zero
 function positivePaise(text) {
   const paise = rupeesToPaise(text);
-  if (paise <= 0) throw new Error("Amount must be more than ₹0");
+  if (paise <= 0) throw new Error("Amount must be above ₹0");
   return paise;
 }
 
@@ -50,11 +57,12 @@ function PeoplePicker({ participants, selectedIds, onChange }) {
       <button
         type="button"
         className="link-button"
+        aria-label={allSelected ? "Clear selection" : "Select all friends"}
         onClick={() =>
           onChange(allSelected ? [] : participants.map((person) => person.id))
         }
       >
-        {allSelected ? "Clear all" : "Select everyone"}
+        {allSelected ? "none" : "all"}
       </button>
     </div>
   );
@@ -71,7 +79,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
 
-  // A lock that works instantly, even before React redraws the button.
+  // A lock that works instantly, even before React redraws.
   // It stops a quick double-click from saving the same expense twice.
   const submitting = useRef(false);
 
@@ -93,14 +101,10 @@ function ExpenseForm({ tripId, participants, onAdded }) {
   }
 
   // Checks what the user typed and builds the object the API expects.
-  // Throws an Error with a friendly message if something is wrong.
+  // Throws an Error with a short message if something is wrong.
   function buildExpense() {
-    if (description.trim() === "") {
-      throw new Error("Give the expense a name, like “Tawang Momos”");
-    }
-    if (paidBy === "") {
-      throw new Error("Choose who paid");
-    }
+    if (description.trim() === "") throw new Error("Add a description");
+    if (paidBy === "") throw new Error("Choose who paid");
 
     const expense = {
       description: description.trim(),
@@ -113,11 +117,11 @@ function ExpenseForm({ tripId, participants, onAdded }) {
 
       expense.items = items.map((item, index) => {
         try {
-          if (item.name.trim() === "") throw new Error("give it a name");
+          if (item.name.trim() === "") throw new Error("add a name");
 
           const gst = item.gst.trim() === "" ? 0 : Number(item.gst);
           if (Number.isNaN(gst) || gst < 0 || gst > 100) {
-            throw new Error("GST must be between 0 and 100");
+            throw new Error("GST must be 0 to 100");
           }
           if (item.eaterIds.length === 0) throw new Error("pick who had it");
 
@@ -138,9 +142,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
     expense.amountPaise = positivePaise(amount);
 
     if (splitType === "subset") {
-      if (selectedIds.length === 0) {
-        throw new Error("Pick who shared this expense");
-      }
+      if (selectedIds.length === 0) throw new Error("Pick at least one friend");
       expense.participantIds = selectedIds;
     }
     return expense;
@@ -164,7 +166,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
     setSaving(true);
     try {
       const result = await api.addExpense(tripId, expense);
-      setSaved(`Saved “${result.description}” · ${formatRupees(result.amount_paise)}`);
+      setSaved(`Saved ${formatRupees(result.amount_paise)}`);
 
       // Clear everything, including who paid, so nothing carries over
       setDescription("");
@@ -184,18 +186,16 @@ function ExpenseForm({ tripId, participants, onAdded }) {
 
   return (
     <div className="card">
-      <h2>Add an expense</h2>
+      <h2>Expense</h2>
 
-      <div className="segmented">
-        {[
-          ["equal", "Equal split"],
-          ["subset", "Some friends"],
-          ["itemized", "Itemized bill"],
-        ].map(([value, label]) => (
+      <div className="tabs" role="tablist">
+        {TABS.map(([value, label]) => (
           <button
             key={value}
             type="button"
-            className={splitType === value ? "segment active" : "segment"}
+            role="tab"
+            aria-selected={splitType === value}
+            className={splitType === value ? "tab active" : "tab"}
             onClick={() => changeSplitType(value)}
           >
             {label}
@@ -204,154 +204,147 @@ function ExpenseForm({ tripId, participants, onAdded }) {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="field">
-          <label htmlFor="description">What was it for?</label>
-          <input
-            id="description"
-            type="text"
-            placeholder="e.g. Tawang Momos"
-            value={description}
-            onChange={(event) => {
-              setDescription(event.target.value);
-              setSaved(""); // starting a new expense hides the last "Saved" message
-            }}
-            maxLength={100}
-          />
-        </div>
-
-        <div className="field">
-          <label htmlFor="paidBy">Who paid?</label>
-          <select
-            id="paidBy"
-            value={paidBy}
-            onChange={(event) => setPaidBy(event.target.value)}
-          >
-            <option value="">Choose a friend</option>
-            {participants.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {splitType !== "itemized" && (
+        {/* the key makes this block slide in again when the tab changes */}
+        <div className="tab-body" key={splitType}>
           <div className="field">
-            <label htmlFor="amount">Total amount</label>
-            <div className="money">
-              <span>₹</span>
-              <input
-                id="amount"
-                type="text"
-                inputMode="decimal"
-                placeholder="0.00"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-              />
-            </div>
-          </div>
-        )}
-
-        {splitType === "equal" && (
-          <p className="muted hint">
-            Shared equally between all {participants.length} friends.
-          </p>
-        )}
-
-        {splitType === "subset" && (
-          <div className="field">
-            <span className="field-label">Who shared it?</span>
-            <PeoplePicker
-              participants={participants}
-              selectedIds={selectedIds}
-              onChange={setSelectedIds}
+            <input
+              type="text"
+              placeholder="What for"
+              aria-label="Description"
+              value={description}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                setSaved(""); // starting a new expense hides the last "Saved" message
+              }}
+              maxLength={100}
             />
           </div>
-        )}
 
-        {splitType === "itemized" && (
-          <>
-            <p className="muted hint">
-              Add each item from the bill with its price (before GST), its GST
-              %, and who had it. Tax is added to each item and shared only among
-              the people who had it. The total is worked out for you.
-            </p>
+          <div className="field">
+            <select
+              aria-label="Paid by"
+              value={paidBy}
+              onChange={(event) => setPaidBy(event.target.value)}
+            >
+              <option value="">Paid by</option>
+              {participants.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            {items.map((item, index) => (
-              <div className="item-card" key={item.key}>
-                <div className="item-head">
-                  <strong>Item {index + 1}</strong>
-                  {items.length > 1 && (
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => removeItem(item.key)}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
+          {splitType !== "itemized" && (
+            <div className="field">
+              <div className="money">
+                <span>₹</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  aria-label="Total amount in rupees"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                />
+              </div>
+            </div>
+          )}
 
-                <div className="item-grid">
-                  <input
-                    type="text"
-                    placeholder="Item name, e.g. Thukpa"
-                    value={item.name}
-                    onChange={(event) =>
-                      updateItem(item.key, { name: event.target.value })
-                    }
-                    maxLength={50}
-                  />
-                  <div className="money">
-                    <span>₹</span>
+          {splitType === "subset" && (
+            <div className="field">
+              <PeoplePicker
+                participants={participants}
+                selectedIds={selectedIds}
+                onChange={setSelectedIds}
+              />
+            </div>
+          )}
+
+          {splitType === "itemized" && (
+            <>
+              {items.map((item) => (
+                <div className="item-card" key={item.key}>
+                  <div className="item-grid">
+                    <input
+                      type="text"
+                      placeholder="Item"
+                      aria-label="Item name"
+                      value={item.name}
+                      onChange={(event) =>
+                        updateItem(item.key, { name: event.target.value })
+                      }
+                      maxLength={50}
+                    />
+                    <div className="money">
+                      <span>₹</span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="Price"
+                        aria-label="Item price before GST, in rupees"
+                        value={item.price}
+                        onChange={(event) =>
+                          updateItem(item.key, { price: event.target.value })
+                        }
+                      />
+                    </div>
                     <input
                       type="text"
                       inputMode="decimal"
-                      placeholder="Price"
-                      value={item.price}
+                      placeholder="GST %"
+                      aria-label="GST percent"
+                      value={item.gst}
                       onChange={(event) =>
-                        updateItem(item.key, { price: event.target.value })
+                        updateItem(item.key, { gst: event.target.value })
                       }
                     />
                   </div>
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="GST %"
-                    value={item.gst}
-                    onChange={(event) =>
-                      updateItem(item.key, { gst: event.target.value })
-                    }
+
+                  <PeoplePicker
+                    participants={participants}
+                    selectedIds={item.eaterIds}
+                    onChange={(ids) => updateItem(item.key, { eaterIds: ids })}
                   />
+
+                  {items.length > 1 && (
+                    <div className="item-remove">
+                      <IconButton
+                        icon="close"
+                        label="Remove item"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeItem(item.key)}
+                      />
+                    </div>
+                  )}
                 </div>
+              ))}
 
-                <span className="field-label">Who had it?</span>
-                <PeoplePicker
-                  participants={participants}
-                  selectedIds={item.eaterIds}
-                  onChange={(ids) => updateItem(item.key, { eaterIds: ids })}
-                />
-              </div>
-            ))}
-
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setItems([...items, newItem()])}
-            >
-              + Add another item
-            </button>
-          </>
-        )}
+              <IconButton
+                icon="plus"
+                label="Add another item"
+                caption="Item"
+                variant="ghost"
+                size="sm"
+                onClick={() => setItems([...items, newItem()])}
+              />
+            </>
+          )}
+        </div>
 
         {error && <div className="error">{error}</div>}
-        {saved && <div className="success">{saved}</div>}
 
-        <p>
-          <button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Save expense"}
-          </button>
-        </p>
+        <div className="actions">
+          {saved && <span className="success">{saved}</span>}
+          <IconButton
+            type="submit"
+            icon="stamp"
+            label="Save expense"
+            caption="Save"
+            disabled={saving}
+          />
+        </div>
       </form>
     </div>
   );

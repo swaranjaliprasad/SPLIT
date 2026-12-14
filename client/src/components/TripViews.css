@@ -1,223 +1,187 @@
-.block {
-  display: block;
-}
-
-/* balance dashboard */
+/* ---------- balances ---------- */
 .total-box {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  padding: 12px 14px;
-  background: #e6f3ee;
-  border-radius: 10px;
-  margin-bottom: 14px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--field);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-0.4deg);
+}
+
+.total-box span {
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .total-box strong {
-  font-size: 1.4rem;
+  font-family: var(--font-label);
+  font-size: 1.7rem;
+  font-weight: 400;
 }
 
 .balance-list {
-  list-style: none;
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-3);
   padding: 0;
-  display: grid;
-  gap: 10px;
+  list-style: none;
 }
 
 .balance-row {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 14px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px dashed var(--line);
 }
 
 .balance-name {
-  font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: var(--space-1);
+  font-family: var(--font-head);
+  font-size: 1.4rem;
 }
 
 .balance-figures {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--space-3);
+  font-family: var(--font-label);
   font-size: 0.95rem;
 }
 
 .balance-figures .label {
   display: block;
+  font-size: 0.75rem;
   color: var(--muted);
-  font-size: 0.8rem;
+  text-transform: uppercase;
 }
 
 .balance-net {
   grid-column: 1 / -1;
+  font-size: 1.05rem;
 }
 
 .gets {
-  color: var(--primary-dark);
-  font-weight: 700;
+  color: var(--good);
 }
 
 .owes {
-  color: var(--danger);
-  font-weight: 700;
+  color: var(--bad);
 }
 
 .even {
   color: var(--muted);
-  font-weight: 700;
 }
 
-/* settle up */
+/* ---------- settle up ---------- */
 .transfer-row {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background: var(--field);
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
 }
 
 .transfer-text {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-3);
 }
 
 .transfer-controls {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
 }
 
 .repayment-list {
-  list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .repayment-list li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px dashed var(--border);
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px dashed var(--line);
 }
 
-/* expense history */
+/* ---------- expense history ---------- */
 .expense-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
-  gap: 10px;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .expense-item {
-  border: 1px solid var(--border);
-  border-radius: 10px;
   overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 button.expense-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
-  background: none;
-  color: var(--text);
+  padding: var(--space-3) var(--space-4);
   text-align: left;
-  font-weight: 400;
-  border-radius: 0;
-  padding: 12px 14px;
+  color: var(--ink);
+  background: none;
+  border: none;
 }
 
 button.expense-head:hover {
-  background: #f4f8f6;
+  background: var(--field);
 }
 
 .expense-title {
-  font-weight: 700;
+  font-family: var(--font-head);
+  font-size: 1.2rem;
 }
 
 .expense-amount {
-  font-weight: 700;
+  font-family: var(--font-label);
   white-space: nowrap;
 }
 
 .expense-body {
-  padding: 0 14px 14px;
-  border-top: 1px dashed var(--border);
+  padding: 0 var(--space-4) var(--space-4);
+  border-top: 1px dashed var(--line);
+  animation: unfold 0.3s ease-out;
 }
 
 .expense-body h3 {
-  font-size: 0.95rem;
-  margin: 12px 0 6px;
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 1.1rem;
 }
 
 .share-list,
 .item-list {
-  list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-label);
+  font-size: 0.95rem;
 }
 
 .share-list li,
 .item-list li {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 3px 0;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
 }
 
-/* the bill (receipt) */
-.receipt {
-  max-width: 380px;
-  margin: 16px auto 0;
-  background: #fffef8;
-  border: 1px solid var(--border);
-  padding: 18px 16px;
-  font-family: "Courier New", monospace;
-  font-size: 0.9rem;
-}
-
-.receipt h3 {
-  text-align: center;
-  margin: 0 0 2px;
-}
-
-.receipt-center {
-  text-align: center;
-  color: var(--muted);
-  margin: 0 0 6px;
-}
-
-.receipt-rule {
-  border: none;
-  border-top: 2px dashed #999;
-  margin: 12px 0;
-}
-
-.receipt-heading {
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  margin: 8px 0 4px;
-}
-
-.receipt-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.receipt-sub {
-  padding-left: 14px;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.receipt-total {
-  font-weight: 700;
-  font-size: 1.05rem;
+@keyframes unfold {
+  from { transform: translateY(-10px); opacity: 0; }
 }
 
 @media (min-width: 600px) {
@@ -237,4 +201,9 @@ button.expense-head:hover {
   .transfer-controls .money {
     width: 180px;
   }
+}
+.expense-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
 }

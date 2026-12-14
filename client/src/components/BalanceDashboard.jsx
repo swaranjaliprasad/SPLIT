@@ -9,7 +9,7 @@ function netStatus(netPaise) {
   if (netPaise < 0) {
     return { text: `Owes ${formatRupees(-netPaise)}`, className: "owes" };
   }
-  return { text: "All settled", className: "even" };
+  return { text: "Settled", className: "even" };
 }
 
 function BalanceDashboard({ balances }) {
@@ -18,7 +18,7 @@ function BalanceDashboard({ balances }) {
       <h2>Balances</h2>
 
       <div className="total-box">
-        <span>Total trip spending</span>
+        <span>Total</span>
         <strong>{formatRupees(balances.total_paise)}</strong>
       </div>
 
@@ -30,11 +30,11 @@ function BalanceDashboard({ balances }) {
               <div className="balance-name">{person.name}</div>
               <div className="balance-figures">
                 <div>
-                  <span className="label">Paid from pocket</span>
+                  <span className="label">Paid</span>
                   {formatRupees(person.paid_paise)}
                 </div>
                 <div>
-                  <span className="label">Actual share</span>
+                  <span className="label">Share</span>
                   {formatRupees(person.share_paise)}
                 </div>
                 <div className={`balance-net ${status.className}`}>
@@ -45,10 +45,6 @@ function BalanceDashboard({ balances }) {
           );
         })}
       </ul>
-
-      <p className="muted">
-        “Gets back” and “Owes” already include any repayments marked as paid.
-      </p>
     </div>
   );
 }

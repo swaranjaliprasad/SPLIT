@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";
+import Loader from "../components/Loader.jsx";
 import ParticipantList from "../components/ParticipantList.jsx";
 import ExpenseForm from "../components/ExpenseForm.jsx";
 import BalanceDashboard from "../components/BalanceDashboard.jsx";
@@ -35,12 +36,12 @@ function TripPage() {
     load();
   }, [load]);
 
-  if (loading) return <p className="muted">Loading trip...</p>;
+  if (loading) return <Loader />;
   if (error) {
     return (
       <>
         <div className="error">{error}</div>
-        <Link to="/">Back to all trips</Link>
+        <Link to="/">Back to trips</Link>
       </>
     );
   }
@@ -49,9 +50,9 @@ function TripPage() {
 
   return (
     <>
-      <p>
-        <Link to="/">← All trips</Link>
-      </p>
+      <Link className="back" to="/">
+        ← Trips
+      </Link>
       <h1>{trip.name}</h1>
 
       <ParticipantList
@@ -68,8 +69,8 @@ function TripPage() {
         />
       ) : (
         <div className="card">
-          <h2>Add an expense</h2>
-          <p className="muted">Add at least two friends to start logging expenses.</p>
+          <h2>Expense</h2>
+          <p className="muted">Add two friends first.</p>
         </div>
       )}
 

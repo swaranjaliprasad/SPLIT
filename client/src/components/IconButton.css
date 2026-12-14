@@ -1,0 +1,210 @@
+.icon-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  font-family: var(--font-label);
+  color: var(--ink);
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.icon-face {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: var(--cream);
+  background: var(--burgundy);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s;
+}
+
+.icon-face svg {
+  width: 62%;
+  height: 62%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-btn.sm .icon-face {
+  width: 40px;
+  height: 40px;
+  border-width: 2px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.icon-btn.ghost .icon-face {
+  color: var(--ink);
+  background: var(--card);
+}
+
+.icon-btn.danger .icon-face {
+  background: var(--rose);
+}
+
+.icon-btn:hover .icon-face {
+  transform: rotate(-7deg) scale(1.07);
+}
+
+.icon-btn:active .icon-face {
+  transform: translate(2px, 2px) scale(0.95);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.icon-btn:disabled {
+  cursor: not-allowed;
+}
+
+.icon-btn:disabled .icon-face {
+  color: var(--cream);
+  background: #b9a690;
+  box-shadow: none;
+  transform: none;
+}
+
+.icon-caption {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* every animated part rotates or scales around its own centre */
+.ic-plus,
+.ic-arrow,
+.ic-head,
+.ic-ink,
+.ic-check,
+.ic-seal,
+.ic-body,
+.ic-phone,
+.ic-chev {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ic-lid {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+}
+
+.ic-ink {
+  opacity: 0;
+}
+
+.ic-seal {
+  fill: currentColor;
+  fill-opacity: 0.18;
+}
+
+/* ---------- what happens when a button is pressed ---------- */
+.icon-btn.playing .icon-face {
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.icon-btn.playing .ic-plus {
+  animation: quarter-turn 0.5s ease-out;
+}
+
+.icon-btn.playing .ic-body {
+  animation: hop 0.5s;
+}
+
+.icon-btn.playing .ic-head {
+  animation: thump 0.5s;
+}
+
+.icon-btn.playing .ic-ink {
+  animation: ink 0.6s ease-out;
+}
+
+.icon-btn.playing .ic-seal {
+  animation: wobble 0.5s;
+}
+
+.icon-btn.playing .ic-check {
+  stroke-dasharray: 30;
+  animation: draw 0.5s ease-out;
+}
+
+.icon-btn.playing .ic-phone {
+  animation: shake 0.5s;
+}
+
+.icon-btn.playing .ic-arrow {
+  animation: turn 0.5s ease-in-out;
+}
+
+.icon-btn.playing .ic-lid {
+  animation: lid 0.6s;
+}
+
+/* the chevron follows whether the section is open */
+.ic-chev {
+  transition: transform 0.25s;
+}
+
+.icon-btn[aria-expanded="true"] .ic-chev {
+  transform: rotate(180deg);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.14) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes quarter-turn {
+  to { transform: rotate(90deg); }
+}
+
+@keyframes hop {
+  40% { transform: translateY(-6px); }
+  70% { transform: translateY(1px); }
+}
+
+@keyframes thump {
+  35%,
+  60% { transform: translateY(7px); }
+}
+
+@keyframes ink {
+  0% { transform: scale(0.3); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+@keyframes wobble {
+  25% { transform: rotate(-12deg) scale(1.1); }
+  60% { transform: rotate(8deg) scale(1.05); }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes shake {
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(4deg); }
+}
+
+@keyframes turn {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes lid {
+  40%,
+  70% { transform: rotate(-24deg) translateY(-2px); }
+}
