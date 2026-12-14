@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "../api.js";
+import Collapse from "./Collapse.jsx";
 import IconButton from "./IconButton.jsx";
 import { formatRupees } from "../utils/money.js";
 import { formatDate } from "../utils/dates.js";
@@ -11,31 +12,24 @@ const TYPE_LABELS = {
   itemized: "Itemized",
 };
 
-function ExpenseHistory({ tripId, expenses, onChanged }) {
+// onEdit(expense) is called when the Edit link is pressed
+function ExpenseHistory({ tripId, expenses, onChanged, onEdit }) {
   const [openId, setOpenId] = useState(null); // which expense is expanded
-  const [confirmId, setConfirmId] = useState(null); // which expense is waiting for a second press
+  const [confirmId, setConfirmId] = useState(null); // which expense is asking "Delete?"
+  const [deletingId, setDeletingId] = useState(null); // which expense is being deleted right now
   const [error, setError] = useState("");
 
-  // If nobody presses the trash icon again, forget the first press after 3 seconds
-  useEffect(() => {
-    if (confirmId === null) return;
-    const timer = setTimeout(() => setConfirmId(null), 3000);
-    return () => clearTimeout(timer);
-  }, [confirmId]);
-
   async function handleDelete(expense) {
-    if (confirmId !== expense.id) {
-      setConfirmId(expense.id); // first press: ask "Sure?"
-      return;
-    }
-
-    setConfirmId(null);
     setError("");
+    setDeletingId(expense.id);
     try {
       await api.deleteExpense(tripId, expense.id);
-      await onChanged();
+      setConfirmId(null);
+      await onChanged(); // balances and the settle-up plan are recalculated from what remains
     } catch (err) {
       setError(err.message);
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -49,13 +43,19 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
       <ul className="expense-list">
         {expenses.map((expense) => {
           const isOpen = openId === expense.id;
+          const isConfirming = confirmId === expense.id;
+          const isDeleting = deletingId === expense.id;
+
           return (
             <li className="expense-item" key={expense.id}>
               <button
                 type="button"
                 className="expense-head"
                 aria-expanded={isOpen}
-                onClick={() => setOpenId(isOpen ? null : expense.id)}
+                onClick={() => {
+                  setOpenId(isOpen ? null : expense.id);
+                  setConfirmId(null);
+                }}
               >
                 <span>
                   <span className="expense-title">{expense.description}</span>
@@ -64,12 +64,12 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
                     {formatDate(expense.created_at)}
                   </span>
                 </span>
-                <span className="expense-amount">
+                <span className="expense-amount num">
                   {formatRupees(expense.amount_paise)}
                 </span>
               </button>
 
-              {isOpen && (
+              <Collapse open={isOpen}>
                 <div className="expense-body">
                   {expense.items.length > 0 && (
                     <>
@@ -80,7 +80,7 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
                             <span>
                               {item.name} · {item.gst_percent}% GST
                             </span>
-                            <span>{formatRupees(item.price_paise)}</span>
+                            <span className="num">{formatRupees(item.price_paise)}</span>
                           </li>
                         ))}
                       </ul>
@@ -92,23 +92,55 @@ function ExpenseHistory({ tripId, expenses, onChanged }) {
                     {expense.shares.map((share) => (
                       <li key={share.participant_id}>
                         <span>{share.name}</span>
-                        <span>{formatRupees(share.share_paise)}</span>
+                        <span className="num">{formatRupees(share.share_paise)}</span>
                       </li>
                     ))}
                   </ul>
 
-                  <div className="expense-actions">
-                    <IconButton
-                      icon="trash"
-                      label="Delete expense"
-                      caption={confirmId === expense.id ? "Sure?" : undefined}
-                      variant="danger"
-                      size="sm"
-                      onClick={() => handleDelete(expense)}
-                    />
-                  </div>
+                  {isConfirming ? (
+                    <div className="expense-confirm">
+                      <span>Delete this expense? Balances will change.</span>
+                      <div className="notice-actions">
+                        <button
+                          type="button"
+                          className="btn danger"
+                          disabled={isDeleting}
+                          onClick={() => handleDelete(expense)}
+                        >
+                          {isDeleting ? "Deleting..." : "Delete"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn ghost"
+                          disabled={isDeleting}
+                          onClick={() => setConfirmId(null)}
+                        >
+                          Keep
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="expense-actions">
+                      {onEdit && (
+                        <IconButton
+                          icon="pencil"
+                          label="Edit expense"
+                          caption="Edit"
+                          variant="link"
+                          onClick={() => onEdit(expense)}
+                        />
+                      )}
+                      <IconButton
+                        icon="trash"
+                        label="Delete expense"
+                        variant="quiet"
+                        danger
+                        onClick={() => setConfirmId(expense.id)}
+                      />
+                    </div>
+                  )}
                 </div>
-              )}
+              </Collapse>
             </li>
           );
         })}

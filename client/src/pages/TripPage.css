@@ -1,0 +1,24 @@
+.trip-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+.trip-col {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+/* the right-hand column drops in slightly after the left one */
+.trip-col:nth-child(2) {
+  --col: 1;
+}
+
+/* wide screens: two columns like the two pages of an open notebook */
+@media (min-width: 980px) {
+  .trip-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

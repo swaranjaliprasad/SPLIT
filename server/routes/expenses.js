@@ -115,6 +115,56 @@ function buildExpense(body, memberIds) {
   throw new InputError('splitType must be "equal", "subset" or "itemized"');
 }
 
+// The ids of everyone on a trip, as a Set
+async function loadMemberIds(tripId) {
+  const members = await pool.query(
+    "SELECT id FROM participants WHERE trip_id = $1",
+    [tripId]
+  );
+  return new Set(members.rows.map((row) => row.id));
+}
+
+// Saves an expense's shares and bill items. Must be called inside an open transaction.
+async function writeSharesAndItems(client, expenseId, expense) {
+  for (const share of expense.shares) {
+    await client.query(
+      "INSERT INTO expense_shares (expense_id, participant_id, share_paise) VALUES ($1, $2, $3)",
+      [expenseId, share.participantId, share.sharePaise]
+    );
+  }
+
+  for (const item of expense.items) {
+    const savedItem = await client.query(
+      `INSERT INTO expense_items (expense_id, name, price_paise, gst_percent)
+       VALUES ($1, $2, $3, $4) RETURNING id`,
+      [expenseId, item.name, item.pricePaise, item.gstPercent]
+    );
+    for (const eaterId of item.eaterIds) {
+      await client.query(
+        "INSERT INTO item_eaters (item_id, participant_id) VALUES ($1, $2)",
+        [savedItem.rows[0].id, eaterId]
+      );
+    }
+  }
+}
+
+// The JSON we send back after saving
+function expenseResponse(expenseId, tripId, expense, createdAt) {
+  return {
+    id: expenseId,
+    trip_id: tripId,
+    description: expense.description,
+    paid_by: expense.paidBy,
+    amount_paise: expense.amountPaise,
+    split_type: expense.splitType,
+    created_at: createdAt,
+    shares: expense.shares.map((s) => ({
+      participant_id: s.participantId,
+      share_paise: s.sharePaise,
+    })),
+  };
+}
+
 // POST /trips/:tripId/expenses
 router.post("/:tripId/expenses", async (req, res) => {
   const tripId = parseId(req.params.tripId);
@@ -127,14 +177,8 @@ router.post("/:tripId/expenses", async (req, res) => {
       return res.status(404).json({ error: "Trip not found" });
     }
 
-    const members = await pool.query(
-      "SELECT id FROM participants WHERE trip_id = $1",
-      [tripId]
-    );
-    const memberIds = new Set(members.rows.map((row) => row.id));
-
     // Validates and calculates the shares (may throw InputError)
-    const expense = buildExpense(req.body, memberIds);
+    const expense = buildExpense(req.body, await loadMemberIds(tripId));
 
     // Save everything as one all-or-nothing transaction
     client = await pool.connect();
@@ -148,42 +192,62 @@ router.post("/:tripId/expenses", async (req, res) => {
     );
     const expenseId = inserted.rows[0].id;
 
-    for (const share of expense.shares) {
-      await client.query(
-        "INSERT INTO expense_shares (expense_id, participant_id, share_paise) VALUES ($1, $2, $3)",
-        [expenseId, share.participantId, share.sharePaise]
-      );
+    await writeSharesAndItems(client, expenseId, expense);
+    await client.query("COMMIT");
+
+    res.status(201).json(
+      expenseResponse(expenseId, tripId, expense, inserted.rows[0].created_at)
+    );
+  } catch (err) {
+    if (client) await client.query("ROLLBACK");
+    if (err instanceof InputError) {
+      return res.status(400).json({ error: err.message });
+    }
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong on the server" });
+  } finally {
+    if (client) client.release();
+  }
+});
+
+// PUT /trips/:tripId/expenses/:expenseId  (same body as creating one)
+// Replaces the expense, its shares and its items. All-or-nothing, so a failure leaves the old data untouched.
+router.put("/:tripId/expenses/:expenseId", async (req, res) => {
+  const tripId = parseId(req.params.tripId);
+  const expenseId = parseId(req.params.expenseId);
+  if (!tripId || !expenseId) return res.status(400).json({ error: "Invalid id" });
+
+  let client;
+  try {
+    const existing = await pool.query(
+      "SELECT id, created_at FROM expenses WHERE id = $1 AND trip_id = $2",
+      [expenseId, tripId]
+    );
+    if (existing.rows.length === 0) {
+      return res.status(404).json({ error: "Expense not found on this trip" });
     }
 
-    for (const item of expense.items) {
-      const savedItem = await client.query(
-        `INSERT INTO expense_items (expense_id, name, price_paise, gst_percent)
-         VALUES ($1, $2, $3, $4) RETURNING id`,
-        [expenseId, item.name, item.pricePaise, item.gstPercent]
-      );
-      for (const eaterId of item.eaterIds) {
-        await client.query(
-          "INSERT INTO item_eaters (item_id, participant_id) VALUES ($1, $2)",
-          [savedItem.rows[0].id, eaterId]
-        );
-      }
-    }
+    // Same validation and share calculation as when creating (may throw InputError)
+    const expense = buildExpense(req.body, await loadMemberIds(tripId));
+
+    client = await pool.connect();
+    await client.query("BEGIN");
+
+    await client.query(
+      `UPDATE expenses
+       SET description = $1, paid_by = $2, amount_paise = $3, split_type = $4
+       WHERE id = $5`,
+      [expense.description, expense.paidBy, expense.amountPaise, expense.splitType, expenseId]
+    );
+
+    // Throw away the old shares and items (item_eaters go with the items), then save the new ones
+    await client.query("DELETE FROM expense_shares WHERE expense_id = $1", [expenseId]);
+    await client.query("DELETE FROM expense_items WHERE expense_id = $1", [expenseId]);
+    await writeSharesAndItems(client, expenseId, expense);
 
     await client.query("COMMIT");
 
-    res.status(201).json({
-      id: expenseId,
-      trip_id: tripId,
-      description: expense.description,
-      paid_by: expense.paidBy,
-      amount_paise: expense.amountPaise,
-      split_type: expense.splitType,
-      created_at: inserted.rows[0].created_at,
-      shares: expense.shares.map((s) => ({
-        participant_id: s.participantId,
-        share_paise: s.sharePaise,
-      })),
-    });
+    res.json(expenseResponse(expenseId, tripId, expense, existing.rows[0].created_at));
   } catch (err) {
     if (client) await client.query("ROLLBACK");
     if (err instanceof InputError) {
@@ -229,11 +293,19 @@ router.get("/:tripId/expenses", async (req, res) => {
       [expenseIds]
     );
 
+    // Each item also lists who had it, so an expense can be edited later
     const items = await pool.query(
-      `SELECT id, expense_id, name, price_paise, gst_percent
-       FROM expense_items
-       WHERE expense_id = ANY($1)
-       ORDER BY id`,
+      `SELECT i.id, i.expense_id, i.name, i.price_paise, i.gst_percent,
+              COALESCE(
+                array_agg(ie.participant_id ORDER BY ie.participant_id)
+                  FILTER (WHERE ie.participant_id IS NOT NULL),
+                '{}'
+              ) AS eater_ids
+       FROM expense_items i
+       LEFT JOIN item_eaters ie ON ie.item_id = i.id
+       WHERE i.expense_id = ANY($1)
+       GROUP BY i.id
+       ORDER BY i.id`,
       [expenseIds]
     );
 
@@ -245,7 +317,12 @@ router.get("/:tripId/expenses", async (req, res) => {
         .map(({ participant_id, name, share_paise }) => ({ participant_id, name, share_paise })),
       items: items.rows
         .filter((i) => i.expense_id === expense.id)
-        .map(({ name, price_paise, gst_percent }) => ({ name, price_paise, gst_percent })),
+        .map(({ name, price_paise, gst_percent, eater_ids }) => ({
+          name,
+          price_paise,
+          gst_percent,
+          eater_ids,
+        })),
     }));
 
     res.json(result);

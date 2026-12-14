@@ -2,22 +2,23 @@
   /* colours */
   --page: #eadcc0;
   --card: #f7eed9;
-  --field: #fff9ea;
+  --field: #fffaf0;
   --ink: #2a1719;
-  --muted: #6e5a50;
+  --muted: #5b463f;
   --burgundy: #6b1020;
   --burgundy-deep: #4a0a15;
   --rose: #a3303d;
   --cream: #fbf3e2;
   --tan: #c9a272;
-  --line: #cdb68f;
-  --good: #35563f;
+  --line: #bfa57c;
+  --tint: #efe3d0;
+  --good: #2f5339;
   --good-bg: #dfe6cf;
   --bad: #8f1d2c;
   --bad-bg: #f3d9d2;
+  --pencil: #3f3a3a;
 
   /* fonts */
-  --font-brand: "Bebas Neue", Impact, sans-serif;
   --font-head: "IM Fell English", Georgia, serif;
   --font-body: "Crimson Pro", Georgia, serif;
   --font-label: "Special Elite", "Courier New", monospace;
@@ -30,17 +31,36 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --radius: 4px;
+  --radius: 2px;
+  --header-h: 72px;
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (max-width: 599px) {
+  :root {
+    --header-h: 60px;
+  }
 }
 
 * {
   box-sizing: border-box;
 }
 
+/* anchors and focused fields never hide under the fixed header */
+html {
+  scroll-padding-top: calc(var(--header-h) + var(--space-4));
+}
+
+/* no scrolling while the opening animation plays */
+html.intro-lock {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
+  font-weight: 500;
   line-height: 1.5;
   color: var(--ink);
   background-color: var(--page);
@@ -64,62 +84,221 @@ a:hover {
   outline-offset: 3px;
 }
 
-/* ---------- header: red gingham ribbon with a paper label ---------- */
+/* ---------- fixed header and the opening animation ---------- */
+.app {
+  padding-top: var(--header-h);
+}
+
 .app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--header-h);
   background-color: var(--page);
   background-image:
     linear-gradient(90deg, rgba(107, 16, 32, 0.6) 50%, transparent 50%),
     linear-gradient(rgba(107, 16, 32, 0.6) 50%, transparent 50%);
   background-size: 22px 22px;
   border-bottom: 3px solid var(--ink);
-  padding: var(--space-4);
+  transition: height 0.9s var(--ease);
 }
 
+/* stage 1: the header fills the whole screen */
+.app[data-phase="hold"] .app-header {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* The label is sized in "em", so its border shrinks with the text */
 .brand {
-  display: inline-block;
-  padding: var(--space-2) var(--space-4) var(--space-1);
-  font-family: var(--font-brand);
-  font-size: 2.6rem;
-  letter-spacing: 0.14em;
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  display: block;
+  padding: 0.08em 0.28em 0.16em;
+  font-family: var(--font-head);
+  font-size: 2.2rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   line-height: 1;
+  white-space: nowrap;
   color: var(--burgundy);
   background: var(--cream);
-  border: 3px solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
+  border: 0.05em solid var(--ink);
   text-decoration: none;
-  transform: rotate(-2deg);
-  animation: label-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  transform: translate(0, -50%) rotate(-2deg);
+  transition:
+    left 0.9s var(--ease),
+    transform 0.9s var(--ease),
+    font-size 0.9s var(--ease);
 }
 
-.brand:hover {
-  color: var(--burgundy-deep);
-  transform: rotate(1deg) scale(1.05);
+@media (max-width: 599px) {
+  .brand {
+    font-size: 1.8rem;
+  }
+}
+
+/* stage 1: centred and huge */
+.app[data-phase="hold"] .brand {
+  left: 50%;
+  font-size: clamp(3.4rem, 17vw, 9.5rem);
+  transform: translate(-50%, -50%) rotate(-2deg);
+  animation: brand-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+
+/* stage 3: after the move, only quick hover and press effects remain */
+.app[data-phase="done"] .brand {
   transition: transform 0.15s;
 }
 
-.brand:active {
-  transform: rotate(-2deg) translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--ink);
+.app[data-phase="done"] .brand:hover {
+  color: var(--burgundy-deep);
+  transform: translate(0, -50%) rotate(1deg) scale(1.05);
+}
+
+.app[data-phase="done"] .brand:active {
+  transform: translate(1px, calc(-50% + 1px)) rotate(-2deg);
 }
 
 .container {
-  max-width: 860px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-6) var(--space-4) calc(var(--space-6) * 2);
 }
 
-/* ---------- cards: sheets of paper with a strip of tape ---------- */
-.card {
+/* ---------- text: three levels ---------- */
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--burgundy-deep);
+}
+
+/* level 1: page titles */
+.page-title {
+  font-size: clamp(2.4rem, 6vw, 3.5rem);
+  color: var(--burgundy);
+}
+
+/* level 2: section headings */
+.section-title {
+  margin-bottom: var(--space-4);
+  font-size: 1.75rem;
+}
+
+.sub-title {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+/* level 3: labels and supporting text */
+.label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.muted {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lede {
+  max-width: 44ch;
+  margin: var(--space-2) 0 0;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+/* used on only two headings, on purpose */
+.squiggle {
+  text-decoration: underline wavy var(--tan) 2px;
+  text-underline-offset: 8px;
+  text-decoration-skip-ink: none;
+}
+
+/* amounts: bold, with digits that line up in columns */
+.num {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.block {
+  display: block;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.page-head {
+  margin-bottom: var(--space-6);
+}
+
+/* ---------- back: a plain circle with an arrow ---------- */
+.back-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: var(--space-3);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.back-circle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.back-circle:hover {
+  color: var(--cream);
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+}
+
+/* ---------- surfaces: sheets of paper with a thin ink edge, no shadows ---------- */
+.card,
+.scrap,
+.ticket,
+.postcard {
   position: relative;
   padding: var(--space-5);
-  margin-bottom: var(--space-6);
   background: var(--card);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  box-shadow: 3px 4px 0 rgba(42, 23, 25, 0.18);
 }
 
-.card::before {
+/* a strip of tape; add the class "taped" only where it earns its place */
+.taped::before {
   content: "";
   position: absolute;
   top: -12px;
@@ -131,98 +310,70 @@ a:hover {
   clip-path: polygon(0 0, 100% 0, 98% 25%, 100% 50%, 98% 75%, 100% 100%, 0 100%, 2% 75%, 0 50%, 2% 25%);
 }
 
-.card:nth-child(even)::before {
-  left: auto;
-  right: var(--space-5);
-  transform: rotate(2.5deg);
-}
-
-/* cards drop onto the desk one after another when a page opens */
-.container > .card {
+/* sections drop onto the page one after another when it opens */
+.drop-in {
   animation: drop 0.55s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation-delay: calc(var(--i, 0) * 80ms + var(--col, 0) * 160ms);
 }
 
-.container > :nth-child(2) { --i: 1; }
-.container > :nth-child(3) { --i: 2; }
-.container > :nth-child(4) { --i: 3; }
-.container > :nth-child(5) { --i: 4; }
-.container > :nth-child(6) { --i: 5; }
-.container > :nth-child(7) { --i: 6; }
-.container > :nth-child(8) { --i: 7; }
+.drop-in:nth-child(2) { --i: 1; }
+.drop-in:nth-child(3) { --i: 2; }
+.drop-in:nth-child(4) { --i: 3; }
 
-/* ---------- text ---------- */
-h1,
-h2,
-h3 {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-head);
-  font-weight: 400;
-  line-height: 1.15;
-  color: var(--burgundy);
+/* ---------- unfolding: content slides open and shut like a folded sheet ---------- */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s var(--ease),
+    opacity 0.3s ease,
+    visibility 0s 0.35s;
 }
 
-h1 {
-  font-size: 2.6rem;
+.collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.35s var(--ease),
+    opacity 0.3s ease 0.05s,
+    visibility 0s;
 }
 
-h2 {
-  font-size: 1.9rem;
-  text-decoration: underline wavy var(--tan) 2px;
-  text-underline-offset: 7px;
+.collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  transform: translateY(-6px);
+  transition: transform 0.35s var(--ease);
 }
 
-h3 {
-  font-size: 1.3rem;
-  color: var(--ink);
+.collapse.open .collapse-inner {
+  transform: none;
 }
 
-.muted {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.block {
-  display: block;
-}
-
-.hint {
+/* a small question or notice that sits inside a section */
+.notice {
   margin: 0 0 var(--space-4);
-}
-
-.back {
-  display: inline-block;
-  margin-bottom: var(--space-3);
-  font-family: var(--font-label);
-  font-size: 0.9rem;
-}
-
-/* ---------- messages ---------- */
-.error {
-  margin: var(--space-3) 0;
-  padding: var(--space-3);
-  color: var(--bad);
-  background: var(--bad-bg);
-  border: 2px solid var(--bad);
+  padding: var(--space-3) var(--space-4);
+  background: var(--field);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  animation: shake-x 0.35s;
+  animation: unfold 0.3s ease-out;
 }
 
-/* the "saved" message lands like a rubber stamp */
-.success {
-  display: inline-block;
-  margin: var(--space-3) 0;
-  padding: var(--space-2) var(--space-4);
-  font-family: var(--font-label);
-  color: var(--good);
-  background: var(--good-bg);
-  border: 3px double var(--good);
-  border-radius: var(--radius);
-  transform: rotate(-1.5deg);
-  animation: stamp-in 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+.notice p {
+  margin: 0 0 var(--space-3);
 }
 
-/* ---------- forms: lines on a page, typed in a typewriter ---------- */
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- forms ---------- */
 .form-row {
   display: flex;
   align-items: center;
@@ -237,41 +388,54 @@ h3 {
   margin-bottom: var(--space-4);
 }
 
+.field .label {
+  margin-bottom: var(--space-1);
+}
+
 input,
 select {
   width: 100%;
-  padding: var(--space-2) var(--space-1);
-  font-family: var(--font-label);
-  font-size: 1.05rem;
+  padding: 10px var(--space-3);
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 500;
   color: var(--ink);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid var(--ink);
-  border-radius: 0;
+  background-color: var(--field);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
 }
 
 input::placeholder {
-  font-family: var(--font-label);
-  color: #8b7568;
+  color: #7a655b;
 }
 
 input:focus,
 select:focus {
-  background: var(--field);
-  border-bottom-color: var(--burgundy);
+  border-color: var(--burgundy);
+  background-color: #fffdf4;
 }
 
-/* the rupee sign sits inside the amount line */
+select {
+  padding-right: 36px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232a1719' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+  cursor: pointer;
+}
+
+/* the rupee sign sits inside the amount box */
 .money {
   position: relative;
 }
 
 .money span {
   position: absolute;
-  left: var(--space-1);
+  left: var(--space-3);
   top: 50%;
   transform: translateY(-50%);
-  font-family: var(--font-label);
+  font-weight: 700;
   color: var(--muted);
 }
 
@@ -279,11 +443,56 @@ select:focus {
   padding-left: var(--space-5);
 }
 
-/* small underlined text link */
+/* ---------- buttons ---------- */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* plain text buttons: confirm, cancel, keep */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-weight: 700;
+  color: var(--cream);
+  background: var(--burgundy);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--burgundy-deep);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn.ghost {
+  color: var(--ink);
+  background: transparent;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.btn.danger {
+  background: var(--bad);
+}
+
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
 button.link-button {
   padding: 0;
-  font-family: var(--font-label);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 700;
   color: var(--burgundy);
   background: none;
   border: none;
@@ -294,99 +503,110 @@ button.link-button:hover {
   color: var(--burgundy-deep);
 }
 
-/* ---------- buttons ---------- */
-button {
-  font: inherit;
-  cursor: pointer;
+button.link-button.danger-link {
+  color: var(--bad);
 }
 
-/* plain buttons (no class) and the old secondary / danger ones, until they become icons */
-button:not([class]),
-button.secondary,
-button.danger {
-  padding: var(--space-2) var(--space-4);
-  font-family: var(--font-label);
-  font-size: 0.95rem;
-  border: 2px solid var(--ink);
+/* ---------- messages ---------- */
+.error {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  font-weight: 600;
+  color: var(--bad);
+  background: var(--bad-bg);
+  border: 1.5px solid var(--bad);
   border-radius: var(--radius);
-  box-shadow: 2px 2px 0 var(--ink);
+  animation: shake-x 0.35s;
 }
 
-button:not([class]) {
-  color: var(--cream);
-  background: var(--burgundy);
-}
-
-button.secondary {
+/* success: a checkmark that looks drawn with a pencil, with a short note beside it */
+.pencil-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
   color: var(--ink);
-  background: var(--card);
 }
 
-button.danger {
-  color: var(--cream);
-  background: var(--rose);
+.pencil-check svg {
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pencil);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-button:not([class]):active,
-button.secondary:active,
-button.danger:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
+.pencil-line {
+  stroke-width: 2.6;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: pencil-draw 0.45s ease-out forwards;
 }
 
-button:not([class]):disabled {
-  background: #b9a690;
-  box-shadow: none;
-  cursor: not-allowed;
+.pencil-line.second {
+  stroke-width: 1.2;
+  opacity: 0.55;
+  animation-delay: 0.1s;
 }
 
-/* ---------- friends as name tags ---------- */
-.chips {
+/* ---------- doodles: tiny pencil drawings in the margins ---------- */
+.doodle {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.doodle-title {
+  margin-left: var(--space-3);
+  stroke: var(--burgundy);
+  transform: rotate(10deg);
+}
+
+.empty-note {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  padding: var(--space-1) var(--space-4);
-  font-family: var(--font-label);
-  font-size: 0.95rem;
-  background: var(--field);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 2px 2px 0 var(--ink);
-  transform: rotate(var(--tilt, -1deg));
-  animation: slap 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-
-.chip:nth-child(even) {
-  --tilt: 1.3deg;
+  margin: 0;
 }
 
 /* ---------- keyframes ---------- */
-@keyframes label-in {
-  from { transform: translateY(-40px) rotate(-10deg); }
+@keyframes brand-in {
+  from {
+    transform: translate(-50%, -50%) scale(1.5) rotate(-12deg);
+    opacity: 0;
+  }
 }
 
 @keyframes drop {
-  from { transform: translateY(-18px) rotate(-1.2deg); }
-}
-
-@keyframes slap {
-  from { transform: scale(1.7) rotate(-14deg); opacity: 0; }
-}
-
-@keyframes stamp-in {
-  from { transform: scale(1.9) rotate(-9deg); opacity: 0; }
+  from { transform: translateY(-18px) rotate(-1deg); }
 }
 
 @keyframes shake-x {
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
+}
+
+@keyframes tab-in {
+  from { transform: translateX(14px); opacity: 0; }
+}
+
+@keyframes pick {
+  from { transform: scale(0.88); }
+}
+
+@keyframes unfold {
+  from { transform: translateY(-10px); opacity: 0; }
+}
+
+@keyframes pencil-draw {
+  to { stroke-dashoffset: 0; }
 }
 
 /* people who turned on "reduce motion" in their system get a still page */
@@ -396,5 +616,11 @@ button:not([class]):disabled {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* drawn lines must still be visible when their drawing animation is off */
+  .pencil-line,
+  .heart-line {
+    stroke-dashoffset: 0;
   }
 }

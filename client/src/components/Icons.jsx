@@ -1,5 +1,5 @@
 // Hand-drawn style icons. Each is a small SVG on a 48 x 48 grid.
-// The ic-... class names are what IconButton.css animates when the button is pressed.
+// The ic-... class names are what IconButton.css animates when a button is pressed or loading.
 const ICONS = {
   newPage: (
     <>
@@ -48,13 +48,6 @@ const ICONS = {
       <path className="ic-check" pathLength="30" d="M15 25l7 7 12-14" />
     </>
   ),
-  phone: (
-    <g className="ic-phone">
-      <rect x="14" y="5" width="20" height="38" rx="4" />
-      <rect x="19" y="13" width="10" height="10" />
-      <path d="M21 36h6" />
-    </g>
-  ),
   undo: (
     <g className="ic-arrow">
       <path d="M18 12l-8 7 8 7" />
@@ -68,6 +61,34 @@ const ICONS = {
         <path d="M10 14h28M19 14V9h10v5" />
       </g>
       <path d="M14 14l2 27h16l2-27M21 21v13M27 21v13" />
+    </>
+  ),
+  pencil: (
+    <g className="ic-pencil">
+      <path d="M8 40l3-10L34 7l7 7L18 37z" />
+      <path d="M29 12l7 7" />
+    </g>
+  ),
+
+  // small icons for the three ways to split an expense
+  group: (
+    <>
+      <circle cx="18" cy="16" r="6" />
+      <path d="M6 40c0-7 5-11 12-11s12 4 12 11" />
+      <circle cx="34" cy="18" r="5" />
+      <path d="M31 30c1-.6 2.3-1 4-1 6 0 9 4 9 10" />
+    </>
+  ),
+  person: (
+    <>
+      <circle cx="24" cy="15" r="8" />
+      <path d="M8 42c0-9 7-14 16-14s16 5 16 14" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M12 6h24v36l-4-3-4 3-4-3-4 3-4-3-4 3z" />
+      <path d="M18 16h12M18 24h12M18 32h8" />
     </>
   ),
 };

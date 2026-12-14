@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const pool = require("./db");
+const { requireOwner, requireTripOwner } = require("./middleware/owner");
 
 const app = express();
 app.use(cors());
@@ -21,11 +22,13 @@ app.get("/health", async (req, res) => {
   }
 });
 
-// /trips and /trips/:id/participants
+// Everything under /trips needs the browser's key...
+app.use("/trips", requireOwner);
+// ...and anything under /trips/<id> must belong to that key
+app.use("/trips/:tripId", requireTripOwner);
+
 app.use("/trips", require("./routes/trips"));
-// /trips/:tripId/expenses
 app.use("/trips", require("./routes/expenses"));
-// /trips/:tripId/balances and /trips/:tripId/settlements...
 app.use("/trips", require("./routes/settlements"));
 
 const PORT = process.env.PORT || 5000;

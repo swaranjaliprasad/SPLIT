@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
+import Collapse from "../components/Collapse.jsx";
+import Doodle from "../components/Doodle.jsx";
 import ExpenseHistory from "../components/ExpenseHistory.jsx";
 import IconButton from "../components/IconButton.jsx";
 import Loader from "../components/Loader.jsx";
@@ -15,12 +17,16 @@ function TripList() {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  // Expense history, loaded only when a trip's history is opened
+  // Expense history, loaded only when a trip is opened
   const [openTripId, setOpenTripId] = useState(null);
   const [histories, setHistories] = useState({}); // tripId -> list of expenses
   const [historyError, setHistoryError] = useState("");
 
-  // Runs once when the page opens: fetch all trips from the backend
+  // Deleting a whole trip
+  const [confirmTripId, setConfirmTripId] = useState(null);
+  const [deletingTripId, setDeletingTripId] = useState(null);
+
+  // Runs once when the page opens: fetch this browser's trips from the backend
   useEffect(() => {
     api
       .getTrips()
@@ -40,6 +46,7 @@ function TripList() {
   }
 
   async function toggleHistory(tripId) {
+    setConfirmTripId(null);
     if (openTripId === tripId) {
       setOpenTripId(null); // close it
       return;
@@ -50,7 +57,14 @@ function TripList() {
 
   async function handleCreate(event) {
     event.preventDefault(); // stop the browser from reloading the page
+    if (saving) return;
     setError("");
+
+    if (name.trim() === "") {
+      setError("Enter a trip name");
+      return;
+    }
+
     setSaving(true);
     try {
       const trip = await api.createTrip(name);
@@ -61,80 +75,156 @@ function TripList() {
     }
   }
 
+  async function handleDeleteTrip(trip) {
+    setHistoryError("");
+    setDeletingTripId(trip.id);
+    try {
+      await api.deleteTrip(trip.id);
+      setTrips((current) => current.filter((item) => item.id !== trip.id));
+      setOpenTripId(null);
+      setConfirmTripId(null);
+    } catch (err) {
+      setHistoryError(err.message);
+    } finally {
+      setDeletingTripId(null);
+    }
+  }
+
   return (
     <>
-      <div className="card">
-        <h2>New trip</h2>
-        <form className="form-row" onSubmit={handleCreate}>
-          <input
-            type="text"
-            placeholder="Trip name"
-            aria-label="Trip name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={50}
-          />
-          <IconButton
-            type="submit"
-            icon="newPage"
-            label="Start trip"
-            caption="Start"
-            disabled={saving || name.trim() === ""}
-          />
-        </form>
-        {error && <div className="error">{error}</div>}
-      </div>
+      <header className="page-head">
+        <h1 className="page-title">
+          <span className="squiggle">Your trips</span>
+          <Doodle name="star" className="doodle-title" />
+        </h1>
+        <p className="lede">Log what everyone paid and see who owes whom.</p>
+      </header>
 
-      <div className="card">
-        <h2>Trips</h2>
+      <div className="home-grid">
+        <section className="postcard drop-in">
+          <h2 className="section-title">New trip</h2>
+          <form className="form-row" onSubmit={handleCreate} autoComplete="off">
+            <input
+              type="text"
+              placeholder="Trip name"
+              aria-label="Trip name"
+              autoComplete="off"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={50}
+            />
+            <IconButton
+              type="submit"
+              icon="newPage"
+              label="Start trip"
+              caption={saving ? "Starting..." : "Start"}
+              loading={saving}
+            />
+          </form>
+          {error && <div className="error">{error}</div>}
+        </section>
 
-        {loading && <Loader />}
-        {!loading && trips.length === 0 && (
-          <p className="muted">Nothing here yet.</p>
-        )}
+        <section className="trips-panel drop-in">
+          {loading && <Loader />}
 
-        <ul className="trip-list">
-          {trips.map((trip) => {
-            const isOpen = openTripId === trip.id;
-            return (
-              <li className="trip-item" key={trip.id}>
-                <div className="trip-row">
-                  <Link className="trip-link" to={`/trips/${trip.id}`}>
-                    <strong>{trip.name}</strong>
-                    <span className="muted block">
-                      {trip.participant_count}{" "}
-                      {trip.participant_count === 1 ? "friend" : "friends"} ·{" "}
-                      {formatDate(trip.created_at)}
-                    </span>
-                  </Link>
-                  <IconButton
-                    icon="chevron"
-                    label={isOpen ? "Hide expenses" : "Show expenses"}
-                    variant="ghost"
-                    size="sm"
-                    expanded={isOpen}
-                    onClick={() => toggleHistory(trip.id)}
-                  />
-                </div>
+          {!loading && trips.length === 0 && (
+            <p className="muted empty-note">
+              <Doodle name="flower" />
+              No trips yet. Start one and add your friends.
+            </p>
+          )}
 
-                {isOpen && (
-                  <div className="history-box">
-                    {historyError && <div className="error">{historyError}</div>}
-                    {histories[trip.id] === undefined ? (
-                      <Loader />
-                    ) : (
-                      <ExpenseHistory
-                        tripId={trip.id}
-                        expenses={histories[trip.id]}
-                        onChanged={() => loadHistory(trip.id)}
-                      />
-                    )}
+          {!loading && trips.length > 0 && (
+            <span className="label">
+              {trips.length} {trips.length === 1 ? "trip" : "trips"}
+            </span>
+          )}
+
+          <ul className="trip-list">
+            {trips.map((trip) => {
+              const isOpen = openTripId === trip.id;
+              const isConfirming = confirmTripId === trip.id;
+              const isDeleting = deletingTripId === trip.id;
+
+              return (
+                <li className="trip-item" key={trip.id}>
+                  <div className="trip-row">
+                    <Link className="trip-link" to={`/trips/${trip.id}`}>
+                      <strong>{trip.name}</strong>
+                      <span className="meta">
+                        <span className="meta-item">
+                          {trip.participant_count}{" "}
+                          {trip.participant_count === 1 ? "friend" : "friends"}
+                        </span>
+                        <span className="meta-item">{formatDate(trip.created_at)}</span>
+                      </span>
+                    </Link>
+                    <IconButton
+                      icon="chevron"
+                      label={isOpen ? "Hide expenses" : "Show expenses"}
+                      variant="bare"
+                      expanded={isOpen}
+                      onClick={() => toggleHistory(trip.id)}
+                    />
                   </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+
+                  <Collapse open={isOpen}>
+                    <div className="history-box">
+                      {historyError && isOpen && <div className="error">{historyError}</div>}
+
+                      {histories[trip.id] === undefined ? (
+                        isOpen && <Loader compact />
+                      ) : (
+                        <ExpenseHistory
+                          tripId={trip.id}
+                          expenses={histories[trip.id]}
+                          onChanged={() => loadHistory(trip.id)}
+                          onEdit={(expense) =>
+                            navigate(`/trips/${trip.id}?edit=${expense.id}`)
+                          }
+                        />
+                      )}
+
+                      <div className="trip-delete">
+                        {isConfirming ? (
+                          <div className="expense-confirm">
+                            <span>Delete this trip and everything in it?</span>
+                            <div className="notice-actions">
+                              <button
+                                type="button"
+                                className="btn danger"
+                                disabled={isDeleting}
+                                onClick={() => handleDeleteTrip(trip)}
+                              >
+                                {isDeleting ? "Deleting..." : "Delete trip"}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn ghost"
+                                disabled={isDeleting}
+                                onClick={() => setConfirmTripId(null)}
+                              >
+                                Keep
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="link-button danger-link"
+                            onClick={() => setConfirmTripId(trip.id)}
+                          >
+                            Delete trip
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </Collapse>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
     </>
   );

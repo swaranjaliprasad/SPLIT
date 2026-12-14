@@ -1,19 +1,61 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
+import Icon from "./Icons.jsx";
 import IconButton from "./IconButton.jsx";
-import { formatRupees, rupeesToPaise } from "../utils/money.js";
+import PencilCheck from "./PencilCheck.jsx";
+import {
+  formatRupees,
+  paiseToRupeesText,
+  rupeesToPaise,
+} from "../utils/money.js";
 import "./ExpenseForm.css";
 
 const TABS = [
-  ["equal", "Equal"],
-  ["subset", "Some friends"],
-  ["itemized", "Itemized"],
+  ["equal", "Equal", "group"],
+  ["subset", "Some friends", "person"],
+  ["itemized", "Itemized", "receipt"],
 ];
 
 // Gives every bill item its own number, so React can tell the items apart
 let nextItemKey = 1;
 function newItem() {
   return { key: nextItemKey++, name: "", price: "", gst: "", eaterIds: [] };
+}
+
+// What the form starts with: empty for a new expense, or the saved values when editing
+function startingFields(expense) {
+  if (!expense) {
+    return {
+      description: "",
+      paidBy: "",
+      splitType: "equal",
+      amount: "",
+      selectedIds: [],
+      items: [newItem()],
+    };
+  }
+
+  const itemized = expense.split_type === "itemized";
+  return {
+    description: expense.description,
+    paidBy: String(expense.paid_by),
+    splitType: expense.split_type,
+    amount: itemized ? "" : paiseToRupeesText(expense.amount_paise),
+    selectedIds:
+      expense.split_type === "subset"
+        ? expense.shares.map((share) => share.participant_id)
+        : [],
+    items:
+      itemized && expense.items.length > 0
+        ? expense.items.map((item) => ({
+            key: nextItemKey++,
+            name: item.name,
+            price: paiseToRupeesText(item.price_paise),
+            gst: item.gst_percent === 0 ? "" : String(item.gst_percent),
+            eaterIds: item.eater_ids,
+          }))
+        : [newItem()],
+  };
 }
 
 // Rupees typed by the user -> paise, and it must be more than zero
@@ -68,22 +110,48 @@ function PeoplePicker({ participants, selectedIds, onChange }) {
   );
 }
 
-function ExpenseForm({ tripId, participants, onAdded }) {
-  const [description, setDescription] = useState("");
-  const [paidBy, setPaidBy] = useState("");
-  const [splitType, setSplitType] = useState("equal");
-  const [amount, setAmount] = useState("");
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [items, setItems] = useState([newItem()]);
+// editing:      the saved expense being edited, or null for a new one
+// notice:       a message to show when the form opens (used after an edit is saved)
+// onChanged:    reloads the trip's data after anything is saved
+// onFinishEdit: called after an edit is saved. onCancelEdit: called when the user gives up.
+function ExpenseForm({
+  tripId,
+  participants,
+  editing,
+  notice,
+  onChanged,
+  onFinishEdit,
+  onCancelEdit,
+}) {
+  // The page remounts this form whenever editing starts or ends (see the key in TripPage),
+  // so these initial values are always right for the current mode.
+  const [start] = useState(() => startingFields(editing));
+
+  const [description, setDescription] = useState(start.description);
+  const [paidBy, setPaidBy] = useState(start.paidBy);
+  const [splitType, setSplitType] = useState(start.splitType);
+  const [amount, setAmount] = useState(start.amount);
+  const [selectedIds, setSelectedIds] = useState(start.selectedIds);
+  const [items, setItems] = useState(start.items);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useState(editing ? "" : notice || "");
 
   // A lock that works instantly, even before React redraws.
   // It stops a quick double-click from saving the same expense twice.
   const submitting = useRef(false);
+  const sheetRef = useRef(null);
 
-  // Switching tabs starts a fresh expense, so old messages should disappear
+  // When editing starts, bring the form into view
+  useEffect(() => {
+    if (editing && sheetRef.current) {
+      sheetRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    // only when the form first appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Switching tabs: old messages disappear
   function changeSplitType(value) {
     setSplitType(value);
     setError("");
@@ -165,17 +233,26 @@ function ExpenseForm({ tripId, participants, onAdded }) {
     submitting.current = true;
     setSaving(true);
     try {
+      // Nothing is cleared until the server confirms. If this throws, the form keeps
+      // everything the user typed, so they can fix it or press Save again.
+      if (editing) {
+        await api.updateExpense(tripId, editing.id, expense);
+        await onChanged();
+        onFinishEdit("Expense updated");
+        return;
+      }
+
       const result = await api.addExpense(tripId, expense);
       setSaved(`Saved ${formatRupees(result.amount_paise)}`);
 
-      // Clear everything, including who paid, so nothing carries over
+      // Saved. Start the next one completely empty, including who paid.
       setDescription("");
       setPaidBy("");
       setAmount("");
       setSelectedIds([]);
       setItems([newItem()]);
 
-      await onAdded();
+      await onChanged();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -184,33 +261,54 @@ function ExpenseForm({ tripId, participants, onAdded }) {
     }
   }
 
-  return (
-    <div className="card">
-      <h2>Expense</h2>
+  const saveCaption = saving ? "Saving..." : editing ? "Save changes" : "Save";
 
-      <div className="tabs" role="tablist">
-        {TABS.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={splitType === value}
-            className={splitType === value ? "tab active" : "tab"}
-            onClick={() => changeSplitType(value)}
-          >
-            {label}
-          </button>
-        ))}
+  return (
+    <section className="sheet drop-in" ref={sheetRef}>
+      <div className="sheet-top">
+        <div className="sheet-title-row">
+          <h2 className="section-title">{editing ? "Edit expense" : "Expense"}</h2>
+          {editing && (
+            <button
+              type="button"
+              className="btn ghost"
+              disabled={saving}
+              onClick={onCancelEdit}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+
+        <div className="tabs" role="tablist" aria-label="How to split">
+          {TABS.map(([value, label, icon]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={splitType === value}
+              className={splitType === value ? "tab active" : "tab"}
+              onClick={() => changeSplitType(value)}
+            >
+              <Icon name={icon} />
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit}>
+      {/* autoComplete="off" stops the browser from suggesting what was typed last time */}
+      <form className="sheet-body" onSubmit={handleSubmit} autoComplete="off">
         {/* the key makes this block slide in again when the tab changes */}
         <div className="tab-body" key={splitType}>
           <div className="field">
+            <label className="label" htmlFor="expense-description">
+              Description
+            </label>
             <input
+              id="expense-description"
               type="text"
-              placeholder="What for"
-              aria-label="Description"
+              autoComplete="off"
               value={description}
               onChange={(event) => {
                 setDescription(event.target.value);
@@ -220,39 +318,50 @@ function ExpenseForm({ tripId, participants, onAdded }) {
             />
           </div>
 
-          <div className="field">
-            <select
-              aria-label="Paid by"
-              value={paidBy}
-              onChange={(event) => setPaidBy(event.target.value)}
-            >
-              <option value="">Paid by</option>
-              {participants.map((person) => (
-                <option key={person.id} value={person.id}>
-                  {person.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {splitType !== "itemized" && (
+          <div className={splitType === "itemized" ? "field-row single" : "field-row"}>
             <div className="field">
-              <div className="money">
-                <span>₹</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  aria-label="Total amount in rupees"
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                />
-              </div>
+              <label className="label" htmlFor="expense-paid">
+                Paid by
+              </label>
+              <select
+                id="expense-paid"
+                autoComplete="off"
+                value={paidBy}
+                onChange={(event) => setPaidBy(event.target.value)}
+              >
+                <option value="">Choose</option>
+                {participants.map((person) => (
+                  <option key={person.id} value={person.id}>
+                    {person.name}
+                  </option>
+                ))}
+              </select>
             </div>
-          )}
+
+            {splitType !== "itemized" && (
+              <div className="field">
+                <label className="label" htmlFor="expense-amount">
+                  Amount
+                </label>
+                <div className="money">
+                  <span>₹</span>
+                  <input
+                    id="expense-amount"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="0.00"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
 
           {splitType === "subset" && (
             <div className="field">
+              <span className="label">Split between</span>
               <PeoplePicker
                 participants={participants}
                 selectedIds={selectedIds}
@@ -270,6 +379,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
                       type="text"
                       placeholder="Item"
                       aria-label="Item name"
+                      autoComplete="off"
                       value={item.name}
                       onChange={(event) =>
                         updateItem(item.key, { name: event.target.value })
@@ -283,6 +393,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
                         inputMode="decimal"
                         placeholder="Price"
                         aria-label="Item price before GST, in rupees"
+                        autoComplete="off"
                         value={item.price}
                         onChange={(event) =>
                           updateItem(item.key, { price: event.target.value })
@@ -294,6 +405,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
                       inputMode="decimal"
                       placeholder="GST %"
                       aria-label="GST percent"
+                      autoComplete="off"
                       value={item.gst}
                       onChange={(event) =>
                         updateItem(item.key, { gst: event.target.value })
@@ -301,6 +413,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
                     />
                   </div>
 
+                  <span className="label">Shared by</span>
                   <PeoplePicker
                     participants={participants}
                     selectedIds={item.eaterIds}
@@ -312,7 +425,7 @@ function ExpenseForm({ tripId, participants, onAdded }) {
                       <IconButton
                         icon="close"
                         label="Remove item"
-                        variant="ghost"
+                        variant="quiet"
                         size="sm"
                         onClick={() => removeItem(item.key)}
                       />
@@ -324,9 +437,8 @@ function ExpenseForm({ tripId, participants, onAdded }) {
               <IconButton
                 icon="plus"
                 label="Add another item"
-                caption="Item"
-                variant="ghost"
-                size="sm"
+                caption="Add item"
+                variant="link"
                 onClick={() => setItems([...items, newItem()])}
               />
             </>
@@ -335,18 +447,20 @@ function ExpenseForm({ tripId, participants, onAdded }) {
 
         {error && <div className="error">{error}</div>}
 
-        <div className="actions">
-          {saved && <span className="success">{saved}</span>}
+        <div className="form-footer">
+          <div aria-live="polite">
+            {saved && <PencilCheck>{saved}</PencilCheck>}
+          </div>
           <IconButton
             type="submit"
             icon="stamp"
-            label="Save expense"
-            caption="Save"
-            disabled={saving}
+            label={editing ? "Save changes" : "Save expense"}
+            caption={saveCaption}
+            loading={saving}
           />
         </div>
       </form>
-    </div>
+    </section>
   );
 }
 

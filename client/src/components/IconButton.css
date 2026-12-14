@@ -1,33 +1,27 @@
 .icon-btn {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: center;
   padding: 0;
-  font-family: var(--font-label);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.1;
   color: var(--ink);
   background: none;
   border: none;
-  box-shadow: none;
   cursor: pointer;
 }
 
 .icon-face {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  color: var(--cream);
-  background: var(--burgundy);
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  box-shadow: 3px 3px 0 var(--ink);
-  transition: transform 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .icon-face svg {
-  width: 62%;
-  height: 62%;
+  width: 22px;
+  height: 22px;
   overflow: visible;
   fill: none;
   stroke: currentColor;
@@ -36,49 +30,133 @@
   stroke-linejoin: round;
 }
 
-.icon-btn.sm .icon-face {
-  width: 40px;
-  height: 40px;
-  border-width: 2px;
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-.icon-btn.ghost .icon-face {
-  color: var(--ink);
-  background: var(--card);
-}
-
-.icon-btn.danger .icon-face {
-  background: var(--rose);
-}
-
-.icon-btn:hover .icon-face {
-  transform: rotate(-7deg) scale(1.07);
-}
-
-.icon-btn:active .icon-face {
-  transform: translate(2px, 2px) scale(0.95);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
 .icon-btn:disabled {
   cursor: not-allowed;
 }
 
-.icon-btn:disabled .icon-face {
+.icon-btn.loading:disabled {
+  cursor: progress;
+}
+
+/* ---------- primary: solid burgundy rectangle ---------- */
+.icon-btn.primary {
+  min-height: 46px;
+  padding: 0 var(--space-5);
   color: var(--cream);
-  background: #b9a690;
-  box-shadow: none;
-  transform: none;
+  background: var(--burgundy);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
 }
 
-.icon-caption {
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.icon-btn.primary.sm {
+  min-height: 42px;
+  padding: 0 var(--space-4);
 }
 
-/* every animated part rotates or scales around its own centre */
+.icon-btn.primary:hover:not(:disabled) {
+  background: var(--burgundy-deep);
+}
+
+.icon-btn.primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* greyed out only when it simply cannot be used; while saving it stays burgundy */
+.icon-btn.primary:disabled:not(.loading) {
+  color: #f0e6d4;
+  background: #8e7b6c;
+  border-color: #6d5d50;
+}
+
+/* ---------- stamp: outlined green rectangle ---------- */
+.icon-btn.stamp {
+  min-height: 42px;
+  padding: 0 var(--space-3);
+  color: var(--good);
+  background: transparent;
+  border: 1.5px solid var(--good);
+  border-radius: var(--radius);
+}
+
+.icon-btn.stamp:hover:not(:disabled) {
+  background: var(--good-bg);
+}
+
+.icon-btn.stamp:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.icon-btn.stamp:disabled:not(.loading) {
+  color: var(--muted);
+  border-color: var(--muted);
+}
+
+/* ---------- quiet: small outlined square, icon only ---------- */
+.icon-btn.quiet {
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.icon-btn.quiet.sm {
+  width: 30px;
+  height: 30px;
+  border-width: 1px;
+}
+
+.icon-btn.quiet.sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-btn.quiet:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.icon-btn.quiet:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.icon-btn.quiet.danger {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+/* ---------- bare: only an icon, no box. It turns burgundy on hover ---------- */
+.icon-btn.bare {
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+
+.icon-btn.bare svg {
+  width: 26px;
+  height: 26px;
+}
+
+.icon-btn.bare:hover:not(:disabled) {
+  color: var(--burgundy);
+}
+
+/* ---------- link: an icon and a word, like a text link ---------- */
+.icon-btn.link {
+  min-height: 40px;
+  color: var(--burgundy);
+}
+
+.icon-btn.link:hover:not(:disabled) {
+  color: var(--burgundy-deep);
+}
+
+.icon-btn.link:hover:not(:disabled) .inline-caption {
+  text-decoration: underline;
+}
+
+/* ---------- parts of the icons that move ---------- */
 .ic-plus,
 .ic-arrow,
 .ic-head,
@@ -86,7 +164,7 @@
 .ic-check,
 .ic-seal,
 .ic-body,
-.ic-phone,
+.ic-pencil,
 .ic-chev {
   transform-box: fill-box;
   transform-origin: center;
@@ -106,47 +184,27 @@
   fill-opacity: 0.18;
 }
 
-/* ---------- what happens when a button is pressed ---------- */
-.icon-btn.playing .icon-face {
-  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
+/* once, when a button is pressed */
+.icon-btn.playing .ic-plus { animation: quarter-turn 0.5s ease-out; }
+.icon-btn.playing .ic-body { animation: hop 0.5s; }
+.icon-btn.playing .ic-head { animation: thump 0.5s; }
+.icon-btn.playing .ic-ink { animation: ink 0.6s ease-out; }
+.icon-btn.playing .ic-seal { animation: wobble 0.5s; }
+.icon-btn.playing .ic-check { stroke-dasharray: 30; animation: draw 0.5s ease-out; }
+.icon-btn.playing .ic-arrow { animation: turn 0.5s ease-in-out; }
+.icon-btn.playing .ic-lid { animation: lid 0.6s; }
+.icon-btn.playing .ic-pencil { animation: write 0.5s; }
 
-.icon-btn.playing .ic-plus {
-  animation: quarter-turn 0.5s ease-out;
-}
-
-.icon-btn.playing .ic-body {
-  animation: hop 0.5s;
-}
-
-.icon-btn.playing .ic-head {
-  animation: thump 0.5s;
-}
-
-.icon-btn.playing .ic-ink {
-  animation: ink 0.6s ease-out;
-}
-
-.icon-btn.playing .ic-seal {
-  animation: wobble 0.5s;
-}
-
-.icon-btn.playing .ic-check {
-  stroke-dasharray: 30;
-  animation: draw 0.5s ease-out;
-}
-
-.icon-btn.playing .ic-phone {
-  animation: shake 0.5s;
-}
-
-.icon-btn.playing .ic-arrow {
-  animation: turn 0.5s ease-in-out;
-}
-
-.icon-btn.playing .ic-lid {
-  animation: lid 0.6s;
-}
+/* again and again while a request is really running */
+.icon-btn.loading .ic-plus { animation: quarter-turn 0.9s linear infinite; }
+.icon-btn.loading .ic-body { animation: hop 0.7s infinite; }
+.icon-btn.loading .ic-head { animation: thump 0.7s infinite; }
+.icon-btn.loading .ic-ink { animation: ink 0.7s ease-out infinite; }
+.icon-btn.loading .ic-seal { animation: wobble 0.7s infinite; }
+.icon-btn.loading .ic-check { stroke-dasharray: 30; animation: draw 0.8s ease-out infinite; }
+.icon-btn.loading .ic-arrow { animation: turn 1s linear infinite; }
+.icon-btn.loading .ic-lid { animation: lid 0.7s infinite; }
+.icon-btn.loading .ic-pencil { animation: write 0.7s infinite; }
 
 /* the chevron follows whether the section is open */
 .ic-chev {
@@ -155,12 +213,6 @@
 
 .icon-btn[aria-expanded="true"] .ic-chev {
   transform: rotate(180deg);
-}
-
-@keyframes pop {
-  0% { transform: scale(0.85); }
-  60% { transform: scale(1.14) rotate(4deg); }
-  100% { transform: scale(1); }
 }
 
 @keyframes quarter-turn {
@@ -193,13 +245,6 @@
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes shake {
-  20% { transform: rotate(-12deg); }
-  40% { transform: rotate(10deg); }
-  60% { transform: rotate(-6deg); }
-  80% { transform: rotate(4deg); }
-}
-
 @keyframes turn {
   to { transform: rotate(-360deg); }
 }
@@ -207,4 +252,9 @@
 @keyframes lid {
   40%,
   70% { transform: rotate(-24deg) translateY(-2px); }
+}
+
+@keyframes write {
+  25% { transform: translate(2px, -2px) rotate(6deg); }
+  75% { transform: translate(-2px, 2px) rotate(-6deg); }
 }

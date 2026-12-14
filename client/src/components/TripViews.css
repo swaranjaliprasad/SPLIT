@@ -1,115 +1,179 @@
-/* ---------- balances ---------- */
-.total-box {
+/* ---------- balances: an open ledger, no box ---------- */
+.ledger-section {
+  padding: 0 var(--space-1);
+}
+
+.ledger-head {
   display: flex;
+  align-items: flex-end;
   justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  background: var(--field);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 3px 3px 0 var(--ink);
-  transform: rotate(-0.4deg);
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 3px double var(--ink);
 }
 
-.total-box span {
-  font-family: var(--font-label);
-  font-size: 0.9rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.ledger-head .section-title {
+  margin: 0;
 }
 
-.total-box strong {
+.ledger-total {
+  text-align: right;
+}
+
+.ledger-total strong {
+  display: block;
   font-family: var(--font-label);
   font-size: 1.7rem;
   font-weight: 400;
 }
 
-.balance-list {
-  margin: 0 0 var(--space-3);
-  padding: 0;
-  list-style: none;
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.balance-row {
-  padding: var(--space-3) 0;
-  border-bottom: 1px dashed var(--line);
+.ledger th,
+.ledger td {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
 }
 
-.balance-name {
-  margin-bottom: var(--space-1);
-  font-family: var(--font-head);
-  font-size: 1.4rem;
-}
-
-.balance-figures {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  font-family: var(--font-label);
-  font-size: 0.95rem;
-}
-
-.balance-figures .label {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--muted);
+.ledger thead th {
+  padding-top: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--muted);
 }
 
-.balance-net {
-  grid-column: 1 / -1;
+.ledger tbody th {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+
+.ledger td.num {
+  font-size: 1.1rem;
+}
+
+/* what each person's balance means: plain coloured text, no box */
+.status {
   font-size: 1.05rem;
+  font-weight: 700;
 }
 
-.gets {
+.status.gets {
   color: var(--good);
 }
 
-.owes {
+.status.owes {
   color: var(--bad);
 }
 
-.even {
+.status.even {
   color: var(--muted);
 }
 
 /* ---------- settle up ---------- */
-.transfer-row {
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  background: var(--field);
-  border: 2px dashed var(--line);
-  border-radius: var(--radius);
-}
-
-.transfer-text {
-  margin-bottom: var(--space-3);
-}
-
-.transfer-controls {
+.ticket-head {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
-.repayment-list {
+.ticket-head .section-title {
+  margin: 0;
+}
+
+/* the list scrolls by itself once it is taller than this, and not before */
+.ticket-scroll {
+  max-height: 480px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--space-1);
+}
+
+.ticket-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.txn-list {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.repayment-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.txn {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: 1px dashed var(--line);
+  padding: var(--space-3) var(--space-4);
+  background: var(--field);
+  border-radius: var(--radius);
 }
 
-/* ---------- expense history ---------- */
+/* still to pay: no box, just a thin dashed line between entries */
+.txn.pending {
+  padding: var(--space-3) 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--line);
+  border-radius: 0;
+}
+
+/* already paid: keeps its border, with the undo button */
+.txn.done {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.txn-names {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+}
+
+.txn-names .arrow {
+  padding: 0 var(--space-2);
+  color: var(--burgundy);
+}
+
+.txn-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.txn-controls .money {
+  width: 130px;
+}
+
+.txn-amount {
+  font-size: 1.15rem;
+}
+
+.txn-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.paid-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--good);
+}
+
+/* ---------- expense history (shown on the home page) ---------- */
 .expense-list {
   display: grid;
   gap: var(--space-3);
@@ -121,14 +185,14 @@
 .expense-item {
   overflow: hidden;
   background: var(--card);
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius);
 }
 
 button.expense-head {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-3);
   width: 100%;
   padding: var(--space-3) var(--space-4);
@@ -144,23 +208,23 @@ button.expense-head:hover {
 
 .expense-title {
   font-family: var(--font-head);
-  font-size: 1.2rem;
+  font-size: 1.35rem;
 }
 
 .expense-amount {
-  font-family: var(--font-label);
+  font-size: 1.15rem;
   white-space: nowrap;
 }
 
 .expense-body {
   padding: 0 var(--space-4) var(--space-4);
-  border-top: 1px dashed var(--line);
-  animation: unfold 0.3s ease-out;
+  border-top: 1px solid var(--line);
 }
 
 .expense-body h3 {
   margin: var(--space-4) 0 var(--space-2);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
+  color: var(--ink);
 }
 
 .share-list,
@@ -168,8 +232,6 @@ button.expense-head:hover {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--font-label);
-  font-size: 0.95rem;
 }
 
 .share-list li,
@@ -180,30 +242,81 @@ button.expense-head:hover {
   padding: var(--space-1) 0;
 }
 
-@keyframes unfold {
-  from { transform: translateY(-10px); opacity: 0; }
-}
-
-@media (min-width: 600px) {
-  .balance-figures {
-    grid-template-columns: 1fr 1fr 1.4fr;
-  }
-
-  .balance-net {
-    grid-column: auto;
-  }
-
-  .transfer-controls {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .transfer-controls .money {
-    width: 180px;
-  }
-}
 .expense-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-4);
   margin-top: var(--space-3);
+}
+
+.expense-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  background: var(--field);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+/* ---------- small screens: ledger rows become stacked rows ---------- */
+@media (max-width: 639px) {
+  .ledger thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .ledger,
+  .ledger tbody,
+  .ledger tr,
+  .ledger th,
+  .ledger td {
+    display: block;
+  }
+
+  .ledger tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ledger th,
+  .ledger td {
+    padding: var(--space-1) 0;
+    border: none;
+  }
+
+  .ledger td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ledger td::before {
+    content: attr(data-label);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+@media (min-width: 560px) {
+  .txn {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .expense-confirm {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }

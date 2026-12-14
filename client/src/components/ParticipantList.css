@@ -1,0 +1,86 @@
+.add-friend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.add-friend input {
+  flex: 1;
+}
+
+.friend-flash {
+  margin-bottom: var(--space-3);
+}
+
+/* friends: small paper labels, each placed onto the page */
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.labels li {
+  animation: place-label 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* very slight differences in shade and tilt, so they do not look stamped out by a machine */
+.labels li:nth-child(3n + 1) { --shade: #fbf3e2; }
+.labels li:nth-child(3n + 2) { --shade: #f6e9cf; }
+.labels li:nth-child(3n) { --shade: #f1e1c3; }
+.labels li:nth-child(odd) { --tilt: -0.8deg; }
+.labels li:nth-child(even) { --tilt: 0.7deg; }
+
+.paper-label {
+  position: relative;
+  padding: 6px var(--space-4) 6px 26px;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  background-color: var(--shade, #fbf3e2);
+  background-image: repeating-linear-gradient(0deg, rgba(107, 16, 32, 0.045) 0 1px, transparent 1px 5px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transform: rotate(var(--tilt, 0deg));
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+/* a small punched hole */
+.paper-label::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  background: var(--page);
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+
+.paper-label:hover {
+  transform: translateY(-1px) rotate(var(--tilt, 0deg));
+}
+
+/* selected: pressed into the page */
+.paper-label.pressed {
+  background-color: #e6d3ae;
+  border-color: var(--ink);
+  box-shadow: inset 1px 2px 3px rgba(42, 23, 25, 0.28);
+  transform: translateY(1px) rotate(var(--tilt, 0deg));
+}
+
+.labels-hint {
+  margin: 0 0 var(--space-3);
+}
+
+@keyframes place-label {
+  from { transform: translateY(-16px) rotate(-8deg) scale(1.12); opacity: 0; }
+}

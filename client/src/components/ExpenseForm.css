@@ -1,27 +1,72 @@
-/* tabs like the index tabs of a notebook */
+/* the expense form is the main working area, so it gets a heavier outline */
+.sheet {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.sheet-top {
+  padding: var(--space-4) var(--space-4) 0;
+  background: var(--tint);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.sheet-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.sheet-title-row .section-title {
+  margin: 0;
+}
+
+.sheet-body {
+  padding: var(--space-5) var(--space-4) var(--space-4);
+}
+
+/* tabs like the index tabs of a notebook, each with a small line icon */
 .tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  margin-bottom: var(--space-5);
-  border-bottom: 2px solid var(--ink);
 }
 
 .tab {
-  margin-bottom: -2px;
-  padding: var(--space-2) var(--space-3);
-  font-family: var(--font-label);
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1.5px;
+  padding: var(--space-2) 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
   color: var(--ink);
-  background: var(--tan);
-  border: 2px solid var(--ink);
-  border-bottom: 2px solid transparent;
-  border-radius: 8px 8px 0 0;
+  background: var(--page);
+  border: 1.5px solid var(--ink);
+  border-bottom-color: transparent;
+  border-radius: 0;
   cursor: pointer;
 }
 
+.tab svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab:hover {
+  background: var(--card);
+}
+
 .tab.active {
-  position: relative;
+  color: var(--burgundy);
   background: var(--card);
   border-bottom-color: var(--card);
 }
@@ -31,7 +76,18 @@
   animation: tab-in 0.3s ease-out;
 }
 
-/* friend picker: tags you tick */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.field-row .field {
+  margin-bottom: 0;
+}
+
+/* friend picker: labels you tick */
 .picker-list {
   display: flex;
   flex-wrap: wrap;
@@ -45,11 +101,11 @@
   position: relative;
   display: block;
   padding: var(--space-1) var(--space-3);
-  font-family: var(--font-label);
-  font-size: 0.9rem;
+  font-size: 1.05rem;
+  font-weight: 700;
   background: var(--field);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
   cursor: pointer;
   user-select: none;
 }
@@ -76,9 +132,9 @@
 /* one line of a bill: item, price, GST, and who had it */
 .item-card {
   position: relative;
-  padding: var(--space-4);
   margin-bottom: var(--space-5);
-  border: 2px dashed var(--line);
+  padding: var(--space-4);
+  border: 1.5px dashed var(--ink);
   border-radius: var(--radius);
 }
 
@@ -86,32 +142,45 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 
 .item-remove {
   position: absolute;
   top: -18px;
   right: -12px;
+  background: var(--card);
 }
 
-.actions {
+.form-footer {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-4);
-  margin-top: var(--space-4);
+  margin-top: var(--space-5);
 }
 
-@keyframes tab-in {
-  from { transform: translateX(14px); opacity: 0; }
-}
+@media (min-width: 520px) {
+  .sheet-top {
+    padding: var(--space-5) var(--space-5) 0;
+  }
 
-@keyframes pick {
-  from { transform: scale(0.85); }
-}
+  .sheet-body {
+    padding: var(--space-5);
+  }
 
-@media (min-width: 600px) {
+  .tab {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .field-row.single {
+    grid-template-columns: 1fr;
+  }
+
   .item-grid {
     grid-template-columns: 2fr 1fr 1fr;
   }

@@ -14,38 +14,45 @@ function netStatus(netPaise) {
 
 function BalanceDashboard({ balances }) {
   return (
-    <div className="card">
-      <h2>Balances</h2>
-
-      <div className="total-box">
-        <span>Total</span>
-        <strong>{formatRupees(balances.total_paise)}</strong>
+    <section className="ledger-section drop-in">
+      <div className="ledger-head">
+        <h2 className="section-title">Balances</h2>
+        <div className="ledger-total">
+          <span className="label">Total spent</span>
+          <strong className="num">{formatRupees(balances.total_paise)}</strong>
+        </div>
       </div>
 
-      <ul className="balance-list">
-        {balances.balances.map((person) => {
-          const status = netStatus(person.net_paise);
-          return (
-            <li className="balance-row" key={person.participant_id}>
-              <div className="balance-name">{person.name}</div>
-              <div className="balance-figures">
-                <div>
-                  <span className="label">Paid</span>
+      <table className="ledger">
+        <thead>
+          <tr>
+            <th>Friend</th>
+            <th>Paid</th>
+            <th>Share</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {balances.balances.map((person) => {
+            const status = netStatus(person.net_paise);
+            return (
+              <tr key={person.participant_id}>
+                <th scope="row">{person.name}</th>
+                <td className="num" data-label="Paid">
                   {formatRupees(person.paid_paise)}
-                </div>
-                <div>
-                  <span className="label">Share</span>
+                </td>
+                <td className="num" data-label="Share">
                   {formatRupees(person.share_paise)}
-                </div>
-                <div className={`balance-net ${status.className}`}>
-                  {status.text}
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                </td>
+                <td data-label="Balance">
+                  <span className={`status ${status.className}`}>{status.text}</span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

@@ -1,8 +1,31 @@
+.home-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+/* the new-trip form: a sheet with a thin inner edge, like a postcard */
+.postcard {
+  outline: 1px solid var(--line);
+  outline-offset: -8px;
+}
+
+.trips-panel .label {
+  margin-bottom: var(--space-3);
+}
+
+.trip-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .trip-item {
   background: var(--field);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  box-shadow: 3px 3px 0 rgba(42, 23, 25, 0.2);
 }
 
 .trip-row {
@@ -21,7 +44,7 @@
 
 .trip-link strong {
   font-family: var(--font-head);
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 400;
 }
 
@@ -30,14 +53,41 @@
   transition: transform 0.12s;
 }
 
-.trip-list {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* two small facts, each with its own bullet */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.meta-item::before {
+  content: "•";
+  margin-right: 6px;
+  color: var(--burgundy);
 }
 
 .history-box {
   padding: 0 var(--space-4) var(--space-4);
+}
+
+.trip-delete {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+/* wide screens: the new-trip sheet stays in view beside the trips */
+@media (min-width: 880px) {
+  .home-grid {
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .postcard {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+  }
 }
